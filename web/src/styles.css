@@ -301,4 +301,22 @@ Detail + declines
   .tick-y { left: -40px; width: 34px; }
   .kpi { padding-right: 12px; }
   .tick-alt { display: none; }
+  /* The eyebrow above the title already names the cohort. */
+  .topbar-sub { display: none; }
+  .synthetic-note { margin-bottom: 10px; }
+  /* End labels wrap onto two lines instead of running off the screen. */
+  .chart-pad-wide { padding-right: 84px; }
+  .end-label { white-space: normal; width: 76px; font-size: 12px; }
+  /* Selected drug's chart above the table, so tapping a row shows it. */
+  .mic-layout { gap: 24px; }
+  .mic-detail { order: -1; position: static; flex-basis: 100%; }
+  .mic-detail h2 { font-size: 22px; }
+  .mic-detail .chart-pad { padding: 16px 4px 36px 40px; }
+  .mic-table-wrap { flex-basis: 100%; }
+  .mic-table { font-size: 13px; }
+  .mic-table th, .mic-table td { padding: 0 8px; }
+  .mic-table tbody th { padding: 0; }
+  .mic-drug { padding: 0 8px; }
+  .mic-table abbr { display: none; }
+  .mic-table .mic-range { white-space: normal; }
 }

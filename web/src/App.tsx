@@ -112,7 +112,7 @@ function Shell({ children, tab, onTab, synthetic }: {
           </div>
           {synthetic
             ? <div className="synthetic-note" role="note">Synthetic data, for demonstration only</div>
-            : <div className="muted small">Calgary Bloodstream Infection Cohort</div>}
+            : <div className="muted small topbar-sub">Calgary Bloodstream Infection Cohort</div>}
         </div>
       </header>
       {children}

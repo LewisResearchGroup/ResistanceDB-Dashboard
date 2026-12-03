@@ -10,8 +10,8 @@ interface Props {
 }
 
 /**
- * MICs from the organism-free MIC table: one row per isolate, MICs only, with
- * no organism, interpretation, date or identifier. Everything here pools all
+ * MICs from the organism-free MIC table: one row per isolate, its de-identified
+ * isolate_id and MICs only, with no organism, interpretation or date. Everything here pools all
  * isolates tested against a drug, whatever the species.
  */
 export function Resistance({ data, selected, onSelect }: Props) {
@@ -26,6 +26,13 @@ export function Resistance({ data, selected, onSelect }: Props) {
   const fallback = Math.max(0, res.drugs.findIndex((d) => d.name === 'Ceftriaxone'));
   const current = selected !== null && res.drugs[selected] ? selected : fallback;
   const drug = res.drugs[current];
+  // On a phone the chart sits above the table: bring it into view on a tap.
+  const select = (i: number) => {
+    onSelect(i);
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      document.getElementById('dist-h')?.closest('.mic-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <section className="block" aria-labelledby="mic-h">
@@ -52,14 +59,14 @@ export function Resistance({ data, selected, onSelect }: Props) {
               {res.drugs.map((d, i) => (
                 // The whole row selects the drug; the button keeps it reachable by keyboard
                 // (its click bubbles up to the row).
-                <tr key={d.name} className={i === current ? 'mic-row mic-row-selected' : 'mic-row'} onClick={() => onSelect(i)}>
+                <tr key={d.name} className={i === current ? 'mic-row mic-row-selected' : 'mic-row'} onClick={() => select(i)}>
                   <th scope="row">
                     <button type="button" className="mic-drug" aria-pressed={i === current}>
                       {d.name} <abbr className="muted" title={d.name}>{d.abbr}</abbr>
                     </button>
                   </th>
                   <td className="num">{d.tested.toLocaleString('en-CA')}</td>
-                  <td className="num">{d.dist[0][0]} to {d.dist[d.dist.length - 1][0]}</td>
+                  <td className="num mic-range">{d.dist[0][0]} to {d.dist[d.dist.length - 1][0]}</td>
                 </tr>
               ))}
             </tbody>
