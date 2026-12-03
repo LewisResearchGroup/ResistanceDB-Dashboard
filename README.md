@@ -94,8 +94,10 @@ the pipeline uses them when they are present. Drug columns in it are ignored.
 
 The site is live at https://dashboard.resistancedb.org/, served by GitHub
 Pages. Every push to `main` runs `.github/workflows/pages.yml`, which generates
-the synthetic data (`make demo`), runs the tests and publishes `web/dist/`. The
-workflow stops if the summary is not synthetic. No real data are in the
+the synthetic data (`make demo`), runs the tests, checks the layout at 27
+phone, tablet and laptop sizes in Chrome's and Safari's engines (`make screens`)
+and publishes `web/dist/`. The workflow stops if the summary is not synthetic or
+anything runs off the screen. No real data are in the
 repository, so none can be published this way.
 
 The domain is a CNAME record for `dashboard` in the resistancedb.org DNS
@@ -130,7 +132,14 @@ steward too.
 ```bash
 make test        # pytest (pipeline) + vitest (web)
 cd web && npm run typecheck
+make screens     # the built site at 27 screen sizes (make screens-install once first)
 ```
+
+The layout adapts to the screen by itself (wrapping rows, sizes that scale with
+the screen) rather than through rules per width: the only width rules are the
+site menu turning into a Menu button and, on phones, which table columns and
+labels to leave out. The build targets Safari 12 and later (`vite.config.ts`),
+so older iPhones open the site too.
 
 | Path | Contents |
 | --- | --- |
