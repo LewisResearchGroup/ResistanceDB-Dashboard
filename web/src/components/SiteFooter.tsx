@@ -30,16 +30,23 @@ export function SiteFooter() {
       </svg>
       <div className="site-footer-inner">
         <a href={SITE} className="site-footer-name">ResistanceDB</a>
-        <img className="site-footer-photo" src={`${import.meta.env.BASE_URL}brand/team-photo.jpg`}
-          alt="The ResistanceDB team at a retreat in the mountains" loading="lazy" />
-        <nav className="site-footer-col" aria-label="Links">
-          <h2>Links</h2>
-          {LINKS.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
-        </nav>
-        <nav className="site-footer-col" aria-label="Visit">
-          <h2>Visit</h2>
-          {VISIT.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
-        </nav>
+        {/* The photo and the links wrap below the name together, then the links below the photo. */}
+        <div className="site-footer-rest">
+          <div className="site-footer-photo">
+            <img src={`${import.meta.env.BASE_URL}brand/team-photo.jpg`}
+              alt="The ResistanceDB team at a retreat in the mountains" loading="lazy" />
+          </div>
+          <div className="site-footer-cols">
+            <nav className="site-footer-col" aria-label="Links">
+              <h2>Links</h2>
+              {LINKS.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
+            </nav>
+            <nav className="site-footer-col" aria-label="Visit">
+              <h2>Visit</h2>
+              {VISIT.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
+            </nav>
+          </div>
+        </div>
       </div>
     </footer>
   );

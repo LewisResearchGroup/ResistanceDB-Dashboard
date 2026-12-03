@@ -20,7 +20,9 @@ export function reportHeightToParent(): void {
     last = height;
     window.parent.postMessage({ type: HEIGHT_MESSAGE, height }, '*');
   };
-  new ResizeObserver(send).observe(document.documentElement);
+  // Safari before 13.1 has no ResizeObserver: report on load and on resize only.
+  if (typeof ResizeObserver === 'function') new ResizeObserver(send).observe(document.documentElement);
+  else window.addEventListener('resize', send);
   window.addEventListener('load', send);
   send();
 }

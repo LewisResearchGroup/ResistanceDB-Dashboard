@@ -26,12 +26,13 @@ export function Resistance({ data, selected, onSelect }: Props) {
   const fallback = Math.max(0, res.drugs.findIndex((d) => d.name === 'Ceftriaxone'));
   const current = selected !== null && res.drugs[selected] ? selected : fallback;
   const drug = res.drugs[current];
-  // On a phone the chart sits above the table: bring it into view on a tap.
+  // Where the chart sits above the table (too narrow for both side by side), a
+  // tap far down the table leaves it off screen: bring it back into view. Beside
+  // the table it stays in view by itself, so nothing moves.
   const select = (i: number) => {
     onSelect(i);
-    if (window.matchMedia('(max-width: 640px)').matches) {
-      document.getElementById('dist-h')?.closest('.mic-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const chart = document.querySelector('.mic-detail-inner');
+    if (chart && chart.getBoundingClientRect().top < 0) chart.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -46,6 +47,21 @@ export function Resistance({ data, selected, onSelect }: Props) {
         </div>
       </div>
       <div className="mic-layout">
+        {/* First, so that where the two do not fit side by side the chart wraps above the
+            table; the row is reversed to keep the table on the left when they do. */}
+        <div className="mic-detail">
+          <div className="mic-detail-inner">
+            <div className="mic-detail-head">
+              <div className="eyebrow muted">Selected</div>
+              <Download data={data} drug={drug} />
+            </div>
+            <h2 id="dist-h">{drug.name}</h2>
+            <p className="num block-caption">
+              MIC distribution of {drug.tested.toLocaleString('en-CA')} isolates, in mg/L.
+            </p>
+            <MicChart drug={drug} />
+          </div>
+        </div>
         <div className="table-scroll mic-table-wrap">
           <table className="mic-table">
             <thead>
@@ -71,17 +87,6 @@ export function Resistance({ data, selected, onSelect }: Props) {
               ))}
             </tbody>
           </table>
-        </div>
-        <div className="mic-detail">
-          <div className="mic-detail-head">
-            <div className="eyebrow muted">Selected</div>
-            <Download data={data} drug={drug} />
-          </div>
-          <h2 id="dist-h">{drug.name}</h2>
-          <p className="num block-caption">
-            MIC distribution of {drug.tested.toLocaleString('en-CA')} isolates, in mg/L.
-          </p>
-          <MicChart drug={drug} />
         </div>
       </div>
     </section>

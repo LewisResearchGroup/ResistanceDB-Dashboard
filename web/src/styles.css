@@ -54,7 +54,7 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 /* Site bar: the www.resistancedb.org menu (components/SiteBar.tsx), as the
    main site's header on a plain page: white, black Anton links, accent button. */
 .sitebar { --site-accent: hsl(203 100% 27%); position: relative; z-index: 2; background: #fff; color: #000; box-shadow: 0 2px 10px rgb(0 0 0 / 0.12); }
-.sitebar-inner { max-width: 1450px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.sitebar-inner { max-width: 1450px; margin: 0 auto; padding: 18px var(--side); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .site-logo img { display: block; height: 72px; width: auto; }
 .site-nav { display: flex; align-items: center; gap: 8px 28px; flex-wrap: wrap; justify-content: flex-end; }
 .site-link { font-family: Anton, var(--sans); font-size: 21px; letter-spacing: 0; color: #000; text-decoration: none; text-underline-offset: 6px; text-decoration-thickness: 2px; }
@@ -64,23 +64,29 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 .site-menu { display: none; position: relative; }
 .site-menu summary { list-style: none; cursor: pointer; font-family: Anton, var(--sans); font-size: 20px; padding: 8px 4px; }
 .site-menu summary::-webkit-details-marker { display: none; }
-.site-menu-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; background: #fff; border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.18); min-width: 220px; }
+.site-menu-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: grid; gap: 14px; padding: 18px 20px; background: #fff; border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.18); min-width: 220px; }
 .site-menu-panel .site-button { margin: 4px 0 0; padding: 14px 20px; text-align: center; }
 /* Embedded in a page of the main site, which has this menu already. */
 .embedded .sitebar { display: none; }
-@media (max-width: 900px) {
+/* The one width rule for layout: five links and the button either fit on one
+   line (about 1000px) or they do not, and then they go in the Menu. */
+@media (max-width: 1060px) {
   .site-nav { display: none; }
   .site-menu { display: block; }
-  .sitebar-inner { padding: 10px 24px; }
+  .sitebar-inner { padding-block: 10px; }
   .site-logo img { height: 52px; }
 }
 
 /* Header */
 .topbar { border-bottom: 1px solid var(--rule); }
-.topbar-inner, .page, .footer-inner { max-width: 1200px; margin: 0 auto; padding-inline: 24px; }
+/* Side margins: 24px, narrowing to 16px on the narrowest phones (320px and below).
+   (max(min()) rather than clamp(), and left and right rather than padding-inline: the
+   build rewrites those for older Safari, but not inside a variable or with one.) */
+:root { --side: max(16px, min(20vw - 48px, 24px)); }
+.topbar-inner, .page, .footer-inner { max-width: 1200px; margin: 0 auto; padding-left: var(--side); padding-right: var(--side); }
 .topbar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; }
 .topbar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; }
-.synthetic-note { font-size: 13px; font-weight: 500; color: var(--warn-ink); border: 1px solid currentColor; border-radius: 999px; padding: 3px 10px; }
+.synthetic-note { font-size: clamp(12px, 1vw + 9px, 13px); font-weight: 500; color: var(--warn-ink); border: 1px solid currentColor; border-radius: 999px; padding: 3px 10px; }
 .wordmark { font-family: var(--serif); font-weight: 600; font-size: 20px; letter-spacing: 0.01em; padding: 18px 0; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .tab { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-2); font-size: 14px; font-weight: 500; padding: 20px 12px 18px; min-height: 44px; cursor: pointer; }
@@ -89,8 +95,8 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 .tab:disabled { color: var(--faint); cursor: not-allowed; }
 
 /* Page */
-.page { padding-block: 40px 64px; }
-.intro { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+.page { padding-block: clamp(28px, 6vw, 40px) clamp(48px, 10vw, 64px); }
+.intro { display: grid; gap: 12px; max-width: 760px; }
 .intro h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
 .nowrap { white-space: nowrap; }
 .lede { margin: 0; font-size: 18px; line-height: 1.55; color: var(--ink-2); }
@@ -123,7 +129,7 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 .block { margin-top: 48px; }
 .block h2 { font-size: 26px; }
 .block-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.block-intro { display: flex; flex-direction: column; gap: 6px; max-width: 680px; }
+.block-intro { display: grid; gap: 6px; max-width: 680px; }
 .block-intro p, .block-caption { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); max-width: 680px; }
 .block-intro p { margin: 0; }
 .swap { display: grid; }
@@ -142,7 +148,7 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 
 /* KPIs */
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 8px; }
-.kpi { padding: 24px 24px 24px 0; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 6px; }
+.kpi { padding: 24px 24px 24px 0; border-bottom: 1px solid var(--rule); display: grid; align-content: start; gap: 6px; }
 .kpi-label { font-size: 13px; color: var(--muted); }
 .kpi-value { font-family: var(--serif); font-size: 36px; font-weight: 600; line-height: 1.1; }
 .kpi-foot { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
@@ -164,13 +170,13 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 */
 .tick { position: absolute; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tick-y { left: -48px; width: 40px; text-align: right; transform: translateY(-50%); }
-.tick-x { top: calc(100% + 10px); transform: translateX(-50%); }
+.tick-x { font-size: clamp(10px, 1.5vw + 6px, 12px); top: calc(100% + 10px); transform: translateX(-50%); }
 /* Upright labels end at the axis: the box is rotated half a turn about its centre. */
 .tick-x-vertical { top: calc(100% + 8px); writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); line-height: 1; }
 .mic-detail .footnote { margin-top: 4px; }
 .chart-hover { position: absolute; inset: 0; }
 .hover-line { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink); opacity: 0.4; pointer-events: none; }
-.tooltip { position: absolute; top: 8px; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--rule-strong); border-radius: 8px; box-shadow: 0 6px 18px rgb(22 25 29 / 0.10); font-size: 13px; white-space: nowrap; pointer-events: none; }
+.tooltip { position: absolute; top: 8px; display: grid; gap: 2px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--rule-strong); border-radius: 8px; box-shadow: 0 6px 18px rgb(22 25 29 / 0.10); font-size: 13px; white-space: nowrap; pointer-events: none; }
 .end-label { position: absolute; left: calc(100% + 10px); transform: translateY(-50%); display: flex; flex-direction: column; font-size: 13px; line-height: 1.25; white-space: nowrap; pointer-events: none; }
 .end-label span { color: var(--muted); }
 /* Not used for now (old Resistance tab: drug trend lines); kept in case it comes back.
@@ -189,7 +195,7 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 
 /* Organism grid */
 .org-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 24px; margin-top: 20px; }
-.org-card { padding: 16px 0; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 8px; }
+.org-card { padding: 16px 0; border-top: 1px solid var(--rule); display: grid; align-content: start; gap: 8px; }
 .org-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .org-name { font-size: 14px; font-weight: 600; }
 .org-change { font-size: 13px; color: var(--muted); font-weight: 500; }
@@ -245,21 +251,30 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 .button-outline { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 6px; margin-right: -6px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: color 0.12s, background 0.12s; }
 .button-outline:hover { color: var(--accent); background: var(--surface); }
 .button-outline:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.mic-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-.mic-table th, .mic-table td { padding: 0 16px; border-bottom: 1px solid var(--rule); text-align: left; }
+/* Text and cell padding shrink with the screen: 14px text and 16px padding on
+   a wide screen, down to 12px and 5px on the narrowest phones. */
+.mic-table { --cell: max(5px, min(2.4vw - 2px, 16px)); border-collapse: collapse; width: 100%; font-size: clamp(12px, 0.5vw + 10.4px, 14px); }
+.mic-table th, .mic-table td { padding: 0 var(--cell); border-bottom: 1px solid var(--rule); text-align: left; }
 .mic-table thead th { height: 44px; font-size: 13px; font-weight: 600; color: var(--ink-2); background: var(--surface); border-bottom-color: var(--rule-strong); }
 .mic-table .num { text-align: right; white-space: nowrap; }
 .mic-table tbody th { padding: 0; font-weight: 400; }
-.mic-drug { width: 100%; min-height: 44px; padding: 0 16px; border: 0; background: transparent; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.mic-drug { width: 100%; min-height: 44px; padding: 0 var(--cell); border: 0; background: transparent; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
 .mic-drug abbr { text-decoration: none; margin-left: 6px; font-size: 12px; }
 .mic-row { cursor: pointer; }
 .mic-table tbody tr:hover { background: var(--surface); }
 .mic-row-selected, .mic-table tbody tr.mic-row-selected:hover { background: var(--b90); }
 .mic-row-selected .mic-drug { font-weight: 600; }
-.mic-layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px 40px; margin-top: 20px; }
-.mic-table-wrap { flex: 1 1 520px; margin-top: 0; }
-.mic-detail { flex: 1 1 440px; position: sticky; top: 16px; min-width: 0; }
-.mic-detail h2 { font-size: 26px; margin-top: 6px; }
+/* The table and the selected drug's chart side by side where both fit (about
+   1050px); narrower, the chart wraps above the table, so tapping a row shows it.
+   The chart comes first in the page and the row runs right to left, to keep the
+   table on the left. Side by side, the chart's column is as tall as the table
+   and the chart sticks in view as the table scrolls; stacked, the column is
+   only as tall as the chart, so it scrolls away with the page. */
+.mic-layout { display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: 24px 40px; margin-top: 20px; }
+.mic-table-wrap { flex: 1 1 520px; margin-top: 0; align-self: flex-start; }
+.mic-detail { flex: 1 1 440px; min-width: 0; }
+.mic-detail-inner { position: sticky; top: 16px; }
+.mic-detail h2 { font-size: clamp(22px, 4vw, 26px); margin-top: 6px; }
 .mic-detail .chart-pad { padding: 24px 8px 36px 48px; }
 .mic-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
 .mic-slot { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
@@ -305,31 +320,36 @@ Detail + declines
 
 /* Site footer: the www.resistancedb.org footer (components/SiteFooter.tsx). */
 .site-footer { position: relative; background: #000; color: #fff; }
-.site-footer-edge { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: 40px; display: block; fill: #000; }
-.site-footer-inner { max-width: 1450px; margin: 0 auto; padding: 64px 28px 96px 20px; display: grid; grid-template-columns: 29.3% 41.9% 16.8% 1fr; gap: 40px 0; align-items: start; }
-.site-footer-name { font-family: Anton, var(--sans); font-size: 50px; line-height: 1; color: #fff; text-decoration: none; }
-.site-footer-photo { display: block; width: 100%; max-width: 400px; height: auto; margin-top: 3px; }
-.site-footer-col { display: flex; flex-direction: column; gap: 19px; font-size: 15px; }
+/* Wide, four columns as on the main site: name, photo, Links, Visit. Where they
+   do not fit, the name goes on top of the rest; narrower still, Links and Visit
+   go below the photo. Each part wraps when it would get narrower than its
+   minimum, so no width rules; the name and Links are never narrower than
+   their text and a 16px margin, so nothing runs into the next column. */
+.site-footer-edge { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: clamp(32px, 4vw, 40px); display: block; fill: #000; }
+.site-footer-inner { max-width: 1450px; margin: 0 auto; padding: 64px clamp(16px, 5vw, 28px) clamp(64px, 8vw, 96px) clamp(16px, 5vw, 20px); display: flex; flex-wrap: wrap; align-items: flex-start; row-gap: 40px; }
+.site-footer-name { flex: 1 0 29.3%; min-width: max-content; padding-right: 16px; font-family: Anton, var(--sans); font-size: clamp(40px, 9vw, 50px); line-height: 1; color: #fff; text-decoration: none; }
+.site-footer-rest { flex: 1 0 70.7%; min-width: min(640px, 100%); display: flex; flex-wrap: wrap; row-gap: 40px; }
+.site-footer-photo { flex: 1 0 59.3%; min-width: min(300px, 100%); }
+.site-footer-photo img { display: block; width: 100%; max-width: 400px; height: auto; margin-top: 3px; }
+.site-footer-cols { flex: 1 0 40.7%; min-width: min(260px, 100%); display: flex; }
+.site-footer-cols > :first-child { flex: 0 0 min(58.3%, 240px); min-width: max-content; padding-right: 16px; }
+.site-footer-col { display: grid; align-content: start; gap: 19px; font-size: 15px; }
 .site-footer-col h2 { font-family: Anton, var(--sans); font-weight: 400; font-size: 34px; line-height: 1; margin-bottom: 13px; color: #fff; }
 .site-footer-col a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .site-footer-col a:hover { opacity: 0.8; }
 .embedded .site-footer { display: none; }
 /* No slanted edge to make room for when the site footer is hidden. */
 .embedded .footer-inner { padding-bottom: 48px; }
-@media (max-width: 900px) {
-  .site-footer-inner { grid-template-columns: 1fr 1fr; gap: 40px 24px; padding-bottom: 64px; }
-  .site-footer-name, .site-footer-photo { grid-column: 1 / -1; }
-  .site-footer-name { font-size: 44px; }
-  .site-footer-edge { height: 32px; }
-}
 
 /* Footer: the dashboard's notes, on the main site's light accent, then the site footer. */
 .footer { border-top: 1px solid var(--rule); background: hsl(200 40% 94%); }
-.footer-inner { padding-block: 32px 104px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px 48px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+.footer-inner { padding-block: 32px 104px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 24px 48px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
 .footer h4 { font-family: var(--sans); font-size: 13px; color: var(--ink); margin-bottom: 6px; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* Phones: what to leave out or shorten where there is no room for it (table
+   columns, secondary labels), rather than layout. */
 @media (max-width: 640px) {
   .ridge, .ridge-head { grid-template-columns: 110px 1fr 40px 56px; gap: 0 8px; }
   .ridge-name { font-size: 13px; }
@@ -341,7 +361,6 @@ Detail + declines
   .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: calc(100vw - 32px); }
   .tab { flex: none; }
   .topbar-left { min-width: 0; max-width: 100%; }
-  .page { padding-block: 28px 48px; }
   .chart-pad { padding: 12px 56px 32px 40px; }
   .legend + .chart-pad { padding-top: 24px; }
   .chart-pad-wide { padding-right: 72px; }
@@ -354,16 +373,23 @@ Detail + declines
   /* End labels wrap onto two lines instead of running off the screen. */
   .chart-pad-wide { padding-right: 84px; }
   .end-label { white-space: normal; width: 76px; font-size: 12px; }
-  /* Selected drug's chart above the table, so tapping a row shows it. */
-  .mic-layout { gap: 24px; }
-  .mic-detail { order: -1; position: static; flex-basis: 100%; }
-  .mic-detail h2 { font-size: 22px; }
   .mic-detail .chart-pad { padding: 16px 4px 36px 40px; }
-  .mic-table-wrap { flex-basis: 100%; }
-  .mic-table { font-size: 13px; }
-  .mic-table th, .mic-table td { padding: 0 8px; }
-  .mic-table tbody th { padding: 0; }
-  .mic-drug { padding: 0 8px; }
   .mic-table abbr { display: none; }
   .mic-table .mic-range { white-space: normal; }
+}
+
+/* Safari before 14.1 (iOS 14.0 and older) ignores `gap` between flex items, and
+   the build cannot rewrite it: space those items with margins instead. The same
+   versions lack `inset`, which is how they are told apart. Columns use grid,
+   whose gap they do support. */
+@supports not (inset: 0) {
+  .topbar-left > *, .filters > *, .legend > * { margin: 0 12px 8px 0; }
+  .site-nav > * + *, .sitebar-inner > * + * { margin-left: 24px; }
+  .chip > * + *, .chip-trigger > * + *, .chip-popover summary > * + *, .check > * + *,
+  .legend span > * + *, .kpi-foot > * + *, .org-body > * + *, .org-head > * + *,
+  .button-outline > * + *, .listbox li > * + *, .mic-detail-head > * + *, .block-head > * + * { margin-left: 8px; }
+  .tabs > * + *, .segmented > * + * { margin-left: 4px; }
+  .mic-bars > * + * { margin-left: 2px; }
+  .mic-detail { margin-bottom: 24px; }
+  .site-footer-inner > *, .site-footer-rest > * { margin-bottom: 40px; }
 }
