@@ -303,9 +303,29 @@ Detail + declines
 .decline-values { white-space: nowrap; color: var(--muted); }
 */
 
-/* Footer */
-.footer { border-top: 1px solid var(--rule); background: var(--surface); }
-.footer-inner { padding-block: 32px 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px 48px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+/* Site footer: the www.resistancedb.org footer (components/SiteFooter.tsx). */
+.site-footer { position: relative; background: #000; color: #fff; }
+.site-footer-edge { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: 40px; display: block; fill: #000; }
+.site-footer-inner { max-width: 1450px; margin: 0 auto; padding: 64px 28px 96px 20px; display: grid; grid-template-columns: 29.3% 41.9% 16.8% 1fr; gap: 40px 0; align-items: start; }
+.site-footer-name { font-family: Anton, var(--sans); font-size: 50px; line-height: 1; color: #fff; text-decoration: none; }
+.site-footer-photo { display: block; width: 100%; max-width: 400px; height: auto; margin-top: 3px; }
+.site-footer-col { display: flex; flex-direction: column; gap: 19px; font-size: 15px; }
+.site-footer-col h2 { font-family: Anton, var(--sans); font-weight: 400; font-size: 34px; line-height: 1; margin-bottom: 13px; color: #fff; }
+.site-footer-col a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.site-footer-col a:hover { opacity: 0.8; }
+.embedded .site-footer { display: none; }
+/* No slanted edge to make room for when the site footer is hidden. */
+.embedded .footer-inner { padding-bottom: 48px; }
+@media (max-width: 900px) {
+  .site-footer-inner { grid-template-columns: 1fr 1fr; gap: 40px 24px; padding-bottom: 64px; }
+  .site-footer-name, .site-footer-photo { grid-column: 1 / -1; }
+  .site-footer-name { font-size: 44px; }
+  .site-footer-edge { height: 32px; }
+}
+
+/* Footer: the dashboard's notes, on the main site's light accent, then the site footer. */
+.footer { border-top: 1px solid var(--rule); background: hsl(200 40% 94%); }
+.footer-inner { padding-block: 32px 104px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px 48px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
 .footer h4 { font-family: var(--sans); font-size: 13px; color: var(--ink); margin-bottom: 6px; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

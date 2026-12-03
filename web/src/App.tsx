@@ -5,6 +5,7 @@ import { fmt, signed } from './lib/format';
 import { readView, VISIBLE_TABS, writeView, type ViewState } from './lib/url';
 import { FilterBar } from './components/FilterBar';
 import { SiteBar } from './components/SiteBar';
+import { SiteFooter } from './components/SiteFooter';
 import { Demographics } from './components/Demographics';
 import { Organisms } from './components/Organisms';
 import { fitText, Mortality, mortalitySeries } from './components/Mortality';
@@ -120,6 +121,7 @@ function Shell({ children, tab, onTab, synthetic }: {
       </header>
       {children}
       <Footer />
+      <SiteFooter />
     </div>
   );
 }
@@ -301,10 +303,12 @@ function Footer() {
           <h4>Methods</h4>
           Each infection is the first isolate of a 30-day episode; polymicrobial episodes are excluded, and a pathogen counts once per patient per year. Hospital-acquired means collected more than 72 hours after admission. MICs are in mg/L as reported, without interpretation.
         </div>
+        {/* Contact is in the site footer below now (Contact page on www.resistancedb.org).
         <div>
           <h4>Contact</h4>
           Lewis Research Group, University of Calgary · <a href="mailto:admin.lrg@ucalgary.ca">admin.lrg@ucalgary.ca</a>
         </div>
+        */}
       </div>
     </footer>
   );
