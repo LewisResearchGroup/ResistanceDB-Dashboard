@@ -7,11 +7,11 @@
 const SITE = 'https://www.resistancedb.org';
 
 const LINKS: { label: string; href: string; current?: boolean }[] = [
-  { label: 'Dashboard', href: import.meta.env.BASE_URL, current: true },
   { label: 'Cohort', href: `${SITE}/cbsic` },
   { label: 'Software', href: `${SITE}/software` },
   { label: 'PRIME Consortium', href: `${SITE}/prime-consortium` },
   { label: 'Data Repository', href: `${SITE}/repository` },
+  { label: 'Dashboard', href: import.meta.env.BASE_URL, current: true },
 ];
 
 export function SiteBar() {
