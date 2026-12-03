@@ -1,0 +1,50 @@
+# Build the dashboard from synthetic data and publish it on GitHub Pages.
+# The data are generated here by `make mock-data`; no real data are in the
+# repository (data/ and web/public/data/ are git-ignored), so none can be published.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: make install
+      - run: uv run pytest -q
+      - run: make demo
+      - name: Check the summary is synthetic
+        run: |
+          python3 -c "import json,sys; d=json.load(open('web/public/data/resistancedb.json')); sys.exit(0 if d['meta']['synthetic'] and d['resistance']['synthetic'] else 'summary is not synthetic')"
+      - run: cd web && npx vitest run && npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

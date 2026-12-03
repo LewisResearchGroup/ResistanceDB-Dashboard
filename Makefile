@@ -1,0 +1,64 @@
+.PHONY: install mock-data mic-apl cohort-apl aggregate-apl aggregate demo dev build preview test check-node
+
+DATA ?= data/APL-dashboard-data.parquet
+POPULATION ?= data/population.parquet
+AGE_STD ?= data/age-standardized-incidence.csv
+AGE_SEX ?= data/age-sex-incidence.csv
+TREAT_DAY ?= data/treatment-by-day.csv
+TREAT_72H ?= data/treatment-72h.csv
+MIC ?= data/mic-isolates.csv
+# Real data, kept apart from the mock files above so `make aggregate` stays synthetic.
+APL_MIC ?= data/apl-mic-isolates.csv
+APL_COHORT ?= data/apl-cohort.parquet
+SUMMARY ?= web/public/data/resistancedb.json
+EXPORT ?= data/export
+
+# Fail fast with a clear message instead of a cryptic Vite syntax error.
+check-node:
+	@node -e 'const m=+process.versions.node.split(".")[0]; if (m<20) { console.error("Node "+process.version+" is too old; need 20+ (run: nvm use)"); process.exit(1) }'
+
+install: check-node
+	uv sync
+	cd web && npm ci
+
+# Synthetic cohort with the same schema as the real one (refuses to overwrite).
+mock-data:
+	uv run python -m pipeline.mock_data --out-dir data
+
+# The MIC table from the APL genomics AST export (organism used to select
+# isolates, then dropped). Usage: make mic-apl APL=/path/to/deidentified
+mic-apl:
+	uv run python -m pipeline.apl_mic --ast $(APL)/ast_results.parquet --isolates $(APL)/isolates.parquet --out $(APL_MIC)
+
+# The minimum cohort extract for the Overview from the APL/AHS outcomes table.
+# Usage: make cohort-apl OUTCOMES=/path/to/..._Outcomes_and_SeverityScores.csv
+cohort-apl:
+	uv run python -m pipeline.apl_cohort --outcomes $(OUTCOMES) --out $(APL_COHORT)
+
+# The summary from the real data (local only; `make aggregate` goes back to mock).
+# No real population file yet, so the mock one is not mixed in.
+aggregate-apl:
+	$(MAKE) aggregate DATA=$(APL_COHORT) MIC=$(APL_MIC) POPULATION=data/apl-population.parquet
+
+# Row-level parquet -> the summary JSON the website reads, plus the same
+# tables as CSV and Parquet in $(EXPORT) for checking.
+aggregate:
+	uv run python -m pipeline.aggregate --data $(DATA) --population $(POPULATION) --age-standardized $(AGE_STD) --age-sex-incidence $(AGE_SEX) --treatment-by-day $(TREAT_DAY) --treatment-72h $(TREAT_72H) --mic $(MIC) --out $(SUMMARY) --export-dir $(EXPORT)
+
+# Synthetic data end to end, for development.
+demo:
+	test -f $(DATA) || $(MAKE) mock-data
+	$(MAKE) aggregate
+
+dev: check-node
+	cd web && npm run dev
+
+build: check-node
+	cd web && npm run build
+
+preview: check-node
+	cd web && npm run preview
+
+test: check-node
+	uv run pytest -q
+	cd web && npm test

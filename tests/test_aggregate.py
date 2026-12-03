@@ -1,0 +1,189 @@
+import json
+
+import pandas as pd
+import pytest
+
+from pipeline import aggregate, constants as C, resistance
+from pipeline.cohort import build_cohort, index_isolates
+from pipeline.mock_data import make_cohort, make_mic_table, make_population, minimal_extract
+
+
+@pytest.fixture(scope="module")
+def raw():
+    return make_cohort(seed=1)
+
+
+@pytest.fixture(scope="module")
+def kept(raw):
+    """The rows the summary is built from: the cohort, minus the last 30 days' outcomes."""
+    return build_cohort(raw)[0]
+
+
+@pytest.fixture(scope="module")
+def mic(raw):
+    return make_mic_table(raw, seed=1)
+
+
+@pytest.fixture(scope="module")
+def summary(raw, mic):
+    return aggregate.build(raw, make_population(), mic=mic)
+
+
+def test_cube_counts_every_cohort_row(kept, summary):
+    assert sum(r[5] for r in summary["cube"]) == len(kept)
+    assert sum(r[3] for r in summary["season"]) == len(kept)
+
+
+def test_mortality_counts_match_source(kept, summary):
+    col = kept[C.MORTALITY_COL]
+    assert sum(r[7] for r in summary["cube"]) == col.notna().sum()
+    assert sum(r[6] for r in summary["cube"]) == (col == True).sum()  # noqa: E712
+
+
+def test_marks_synthetic_data(raw, summary):
+    assert summary["meta"]["synthetic"] is True
+    real = aggregate.build(raw.drop(columns="SYNTHETIC"), make_population())
+    assert real["meta"]["synthetic"] is False
+
+
+def test_output_has_no_row_level_identifiers(summary):
+    text = json.dumps(summary)
+    assert "PBLC_NBR" not in text and "COLLECT_DTM" not in text and C.PATIENT_COL not in text
+
+
+def test_population_must_cover_years(raw):
+    pop = make_population()
+    with pytest.raises(ValueError, match="population"):
+        aggregate.build(raw, pop[pd.to_datetime(pop.DATE).dt.year >= 2010])
+
+
+def test_unknown_onset_and_sex_are_kept(raw, kept):
+    df = raw.astype({C.ACQUISITION_COL: object, "GENDER": object})
+    ids = kept.index[:5]
+    df.loc[ids, C.ACQUISITION_COL] = None
+    df.loc[ids[:3], "GENDER"] = None
+    s = aggregate.build(df, make_population())
+    assert "Unknown" in s["meta"]["onsets"] and "Unknown" in s["meta"]["sexes"]
+    assert sum(r[5] for r in s["cube"]) == len(kept)
+
+
+def test_falls_back_to_hospital_onset_flag(raw):
+    s = aggregate.build(raw.drop(columns=C.ACQUISITION_COL), make_population())
+    assert s["meta"]["onsets"] == [C.ACQUISITIONS[0], C.ACQUISITIONS[2]]
+
+
+def test_cohort_needs_patient_and_linkage_columns(raw):
+    with pytest.raises(ValueError, match=C.PATIENT_COL):
+        build_cohort(raw.drop(columns=C.PATIENT_COL))
+
+
+def test_index_isolates_anchor_on_the_last_index():
+    t = pd.to_datetime(["2010-01-01", "2010-01-20", "2010-02-05", "2010-02-10", "2010-03-20"])
+    df = pd.DataFrame({C.PATIENT_COL: 1, "ORGANISM": "Escherichia coli", "COLLECT_DTM": t})
+    # Jan 1 index; Jan 20 within 30 days; Feb 5 is 35 days after Jan 1, so a new
+    # index; Feb 10 within its window; Mar 20 is 43 days after Feb 5.
+    assert index_isolates(df).tolist() == [True, False, True, False, True]
+
+
+def test_export_tables_are_labelled(summary, tmp_path):
+    tables = aggregate.export_tables(summary)
+    assert set(tables) >= {"cohort_flow", "population", "cube", "mic_summary", "mic_distribution"}
+    assert tables["cube"].isolates.sum() == sum(r[5] for r in summary["cube"])
+    tested = sum(d["tested"] for d in summary["resistance"]["drugs"])
+    assert tables["mic_distribution"].isolates.sum() == tested
+    for df in tables.values():
+        df.to_parquet(tmp_path / "t.parquet")
+
+
+def test_age_standardized_accepts_full_names(tmp_path):
+    fn = tmp_path / "std.csv"
+    pd.DataFrame({"YEAR": [2010, 2011], "Escherichia coli": [70.0, 71.5], "GAS": [6.4, 6.8]}).to_csv(fn, index=False)
+    table = aggregate.read_age_standardized(fn)
+    assert list(table.columns) == ["E. coli", "GAS"]
+    assert aggregate.age_standardized_rows(table, 2011, 2022) == [[2011, 0, 71.5], [2011, 5, 6.8]]
+
+
+def test_age_standardized_rejects_unknown_organisms(tmp_path):
+    fn = tmp_path / "std.csv"
+    pd.DataFrame({"YEAR": [2010], "Coagulase negative Staphylococcus": [9.0]}).to_csv(fn, index=False)
+    with pytest.raises(ValueError, match="not study pathogens"):
+        aggregate.read_age_standardized(fn)
+
+
+def test_minimal_extract_builds_overview(raw, kept, summary):
+    """The minimum cohort extract (no age, sex, month, mortality or drugs) gives the same counts."""
+    small = minimal_extract(raw)
+    assert set(small.columns) & ({"GENDER", "NAGE_YR", "MONTH", C.MORTALITY_COL} | set(C.DRUGS)) == set()
+    s = aggregate.build(small, make_population())
+    assert sum(r[5] for r in s["cube"]) == len(kept)
+    assert s["meta"]["sexes"] == ["Unknown"] and s["meta"]["ageBands"][-1] == "Unknown"
+    assert sum(r[7] for r in s["cube"]) == 0
+    assert s["season"] == [] and s["ages"] == []
+    assert s["meta"]["cohort"] == summary["meta"]["cohort"]
+
+
+def test_cohort_drug_columns_never_reach_the_summary(raw):
+    """Drug results in the cohort extract are ignored: resistance only comes from the MIC table."""
+    s = aggregate.build(raw, make_population())
+    assert s["resistance"] is None
+    assert "Ceftriaxone" not in json.dumps(s)
+
+
+def test_mic_table_has_only_drug_mics(kept, mic):
+    assert set(mic.columns) <= set(C.DRUGS) | {resistance.ID, resistance.SYNTHETIC}
+    assert len(mic) == len(kept)  # one row per cohort isolate tested against anything
+    values = set(mic.drop(columns=[resistance.ID, resistance.SYNTHETIC]).stack().dropna())
+    assert not values & {"S", "I", "R"}
+    assert all(resistance._MIC_RE.match(v) for v in values)
+
+
+@pytest.mark.parametrize("column", ["ORGANISM", "PATHOGEN", C.PATIENT_COL, "COLLECT_DTM", "YEAR", "PBLC_NBR"])
+def test_mic_table_refuses_columns_that_could_link(mic, column):
+    with pytest.raises(ValueError, match="no organism, patient or date"):
+        resistance.clean(mic.assign(**{column: "x"}))
+
+
+def test_mic_table_refuses_interpretations(mic):
+    bad = mic.copy()
+    bad.loc[0, "Ceftriaxone"] = "R"
+    with pytest.raises(ValueError, match="no S/I/R"):
+        resistance.clean(bad)
+
+
+def test_mic_rows_are_shuffled(mic):
+    """Row order cannot be matched with the cohort's: cleaning again with another seed reorders the rows."""
+    again = resistance.clean(mic, seed=99)
+    assert sorted(map(tuple, again.fillna("").to_numpy())) == sorted(map(tuple, mic.fillna("").to_numpy()))
+    assert not again.fillna("").equals(mic.fillna(""))
+
+
+def test_mic_summary_matches_table(mic, summary):
+    drugs = {d["name"]: d for d in summary["resistance"]["drugs"]}
+    cro = mic["Ceftriaxone"].dropna()
+    d = drugs["Ceftriaxone"]
+    assert d["tested"] == len(cro) == sum(n for _label, n in d["dist"])
+    labels = [label for label, _n in d["dist"]]
+    assert labels == sorted(labels, key=resistance.mic_key)
+    assert summary["resistance"]["isolates"] == len(mic)
+    text = json.dumps(summary["resistance"])
+    assert not any(o[1] in text for o in C.PATHOGENS)
+
+
+def test_mic_order():
+    assert sorted([">4", "2", "<=0.5", "4", "1"], key=resistance.mic_key) == ["<=0.5", "1", "2", "4", ">4"]
+
+
+def test_mic_ids_must_be_unique(mic):
+    bad = mic.copy()
+    bad.loc[1, resistance.ID] = bad.loc[0, resistance.ID]
+    with pytest.raises(ValueError, match="repeats"):
+        resistance.clean(bad)
+
+
+def test_drug_files_hold_id_and_mic(mic, summary, tmp_path):
+    resistance.drug_files(mic, tmp_path)
+    d = next(d for d in summary["resistance"]["drugs"] if d["name"] == "Ceftriaxone")
+    f = pd.read_csv(tmp_path / d["file"].removeprefix("mic/"), dtype=str)
+    assert list(f.columns) == [resistance.ID, "Ceftriaxone"]
+    assert len(f) == d["tested"] and f[resistance.ID].is_unique
+    assert len(list(tmp_path.glob("*.csv"))) == len(summary["resistance"]["drugs"])

@@ -1,0 +1,20 @@
+# Row-level cohort data and the summaries built from it never go in git.
+data/
+web/public/data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Web
+web/node_modules/
+web/dist/
+
+# Editors / OS
+.DS_Store
+.idea/
+
+# TypeScript build cache
+*.tsbuildinfo
