@@ -99,8 +99,9 @@ def mic_long(ast, ids):
     logging.info("dropped %d values that are not MICs: %s", (~is_mic).sum(),
                  df.mic[~is_mic].value_counts().head(8).to_dict())
     df = df[is_mic]
-    df = df.assign(key=df.mic.map(resistance.mic_key))
-    df = df.sort_values("key").drop_duplicates(["isolate_id", "drug"], keep="last")
+    keys = [resistance.mic_key(m) for m in df.mic]
+    df = df.assign(value=[k[0] for k in keys], rank=[k[1] for k in keys])
+    df = df.sort_values(["value", "rank"]).drop_duplicates(["isolate_id", "drug"], keep="last")
     return df[["isolate_id", "drug", "mic"]]
 
 
