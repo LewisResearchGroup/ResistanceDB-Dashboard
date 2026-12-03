@@ -23,7 +23,7 @@ export function SiteBar() {
     <div className="sitebar">
       <div className="sitebar-inner">
         <a href={SITE} className="site-logo">
-          <img src={`${import.meta.env.BASE_URL}brand/resistancedb-logo-white.png`} alt="ResistanceDB" />
+          <img src={`${import.meta.env.BASE_URL}brand/resistancedb-logo.png`} alt="ResistanceDB" />
         </a>
         <nav aria-label="ResistanceDB" className="site-nav">
           {links}
