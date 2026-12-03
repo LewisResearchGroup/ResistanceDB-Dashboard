@@ -92,13 +92,24 @@ the pipeline uses them when they are present. Drug columns in it are ignored.
 
 ## Deploying
 
-1. `make aggregate && make build` on a machine that has the data.
-2. Copy `web/dist/` to the server, for example
-   `rsync -av --delete web/dist/ user@host:/var/www/resistancedb/`.
-3. Serve it with [deploy/nginx.conf](deploy/nginx.conf) (basic auth + HTTPS).
+The site is live at https://dashboard.resistancedb.org/, served by GitHub
+Pages. Every push to `main` runs `.github/workflows/pages.yml`, which generates
+the synthetic data (`make demo`), runs the tests and publishes `web/dist/`. The
+workflow stops if the summary is not synthetic. No real data are in the
+repository, so none can be published this way.
 
-The server holds the built site, the summary JSON (counts and MIC
-distributions per drug) and one MIC file per drug (`isolate_id`, MIC).
+The domain is a CNAME record for `dashboard` in the resistancedb.org DNS
+(Squarespace) pointing to `lewisresearchgroup.github.io`; the organization has
+verified `resistancedb.org` for GitHub Pages.
+
+The page carries the www.resistancedb.org menu and footer
+(`web/src/components/SiteBar.tsx`, `SiteFooter.tsx`, images in
+`web/public/brand/`), so it reads as part of the main site; keep their links in
+step with the Squarespace menu. To show the dashboard inside a Squarespace page
+instead, see [docs/embedding.md](docs/embedding.md).
+
+[deploy/nginx.conf](deploy/nginx.conf) is an example for serving a build from
+your own server instead (basic auth + HTTPS).
 
 ## Disclosure control: decide before using real data
 

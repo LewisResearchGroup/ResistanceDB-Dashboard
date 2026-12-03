@@ -23,6 +23,9 @@ Squarespace plan that allows it (Core or higher).
 </script>
 ```
 
+When embedded, the dashboard hides its own copy of the www.resistancedb.org
+menu and footer (`SiteBar`, `SiteFooter`), since the page around it has them.
+
 The 1200px is only the height before the dashboard reports its own. Without
 the script (a plan that does not run JavaScript) the frame keeps that fixed
 height and scrolls inside.
