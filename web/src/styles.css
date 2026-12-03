@@ -51,6 +51,28 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 .link-button { background: none; border: 0; padding: 8px 4px; color: var(--accent); font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .empty { margin: 48px 0; font-size: 16px; color: var(--ink-2); }
 
+/* Site bar: the www.resistancedb.org menu (components/SiteBar.tsx) */
+.sitebar { background: #101820; color: #fff; }
+.sitebar-inner { max-width: 1200px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.site-logo img { display: block; height: 56px; width: auto; }
+.site-nav { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; justify-content: flex-end; }
+.site-link { font-family: Anton, var(--sans); font-size: 19px; letter-spacing: 0.01em; color: #fff; text-decoration: none; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.site-link:hover, .site-link[aria-current='page'] { text-decoration: underline; }
+.site-button { margin-left: 6px; padding: 12px 28px; border: 1px solid rgb(255 255 255 / 0.7); border-radius: 12px; color: #fff; text-decoration: none; font-size: 16px; }
+.site-button:hover { background: rgb(255 255 255 / 0.1); }
+.site-menu { display: none; position: relative; }
+.site-menu summary { list-style: none; cursor: pointer; font-family: Anton, var(--sans); font-size: 19px; padding: 8px 4px; }
+.site-menu summary::-webkit-details-marker { display: none; }
+.site-menu-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; background: #101820; border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.3); min-width: 220px; }
+.site-menu-panel .site-button { margin: 4px 0 0; text-align: center; }
+/* Embedded in a page of the main site, which has this menu already. */
+.embedded .sitebar { display: none; }
+@media (max-width: 900px) {
+  .site-nav { display: none; }
+  .site-menu { display: block; }
+  .site-logo img { height: 44px; }
+}
+
 /* Header */
 .topbar { border-bottom: 1px solid var(--rule); }
 .topbar-inner, .page, .footer-inner { max-width: 1200px; margin: 0 auto; padding-inline: 24px; }

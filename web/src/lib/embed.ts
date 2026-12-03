@@ -11,6 +11,8 @@ export const HEIGHT_MESSAGE = 'resistancedb:height';
 
 export function reportHeightToParent(): void {
   if (window.parent === window) return; // not embedded
+  // The page around it has the site menu: hide the dashboard's own (styles.css).
+  document.documentElement.classList.add('embedded');
   let last = 0;
   const send = () => {
     const height = Math.ceil(document.documentElement.getBoundingClientRect().height);

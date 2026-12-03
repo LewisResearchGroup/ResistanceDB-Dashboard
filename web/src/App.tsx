@@ -4,6 +4,7 @@ import { ageCounts, ageStandardized, byOrganism, medianAge, /* per100k, */ scope
 import { fmt, signed } from './lib/format';
 import { readView, VISIBLE_TABS, writeView, type ViewState } from './lib/url';
 import { FilterBar } from './components/FilterBar';
+import { SiteBar } from './components/SiteBar';
 import { Demographics } from './components/Demographics';
 import { Organisms } from './components/Organisms';
 import { fitText, Mortality, mortalitySeries } from './components/Mortality';
@@ -93,10 +94,12 @@ function Shell({ children, tab, onTab, synthetic }: {
 }) {
   return (
     <div className="app">
+      <SiteBar />
       <header className="topbar">
         <div className="topbar-inner">
           <div className="topbar-left">
-            <div className="wordmark">ResistanceDB</div>
+            {/* The logo is in the site bar above now. */}
+            {/* <div className="wordmark">ResistanceDB</div> */}
             {onTab && (
               <nav aria-label="Sections" className="tabs">
                 {TABS.map((t) => (
