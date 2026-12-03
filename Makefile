@@ -1,4 +1,4 @@
-.PHONY: install mock-data mic-apl cohort-apl aggregate-apl aggregate demo dev build preview test check-node
+.PHONY: install mock-data mic-apl cohort-apl aggregate-apl aggregate demo dev build preview test screens screens-install check-node
 
 DATA ?= data/APL-dashboard-data.parquet
 POPULATION ?= data/population.parquet
@@ -62,3 +62,15 @@ preview: check-node
 test: check-node
 	uv run pytest -q
 	cd web && npm test
+
+# The built site's layout at 27 phone, tablet and laptop sizes (tests/screens.py).
+# BROWSERS="chromium webkit" adds Safari's engine; SHOTS=dir keeps screenshots.
+# The first time, install the browsers: make screens-install BROWSERS="chromium webkit"
+# (WebKit needs system libraries; in CI they come with --with-deps.)
+PLAYWRIGHT ?= 1.65.3
+BROWSERS ?= chromium
+screens: build
+	uv run --with playwright==$(PLAYWRIGHT) python tests/screens.py --browsers "$(BROWSERS)" $(if $(SHOTS),--shots $(SHOTS))
+
+screens-install:
+	uv run --with playwright==$(PLAYWRIGHT) playwright install $(if $(CI),--with-deps) $(BROWSERS)

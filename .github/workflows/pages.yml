@@ -37,6 +37,10 @@ jobs:
         run: |
           python3 -c "import json,sys; d=json.load(open('web/public/data/resistancedb.json')); sys.exit(0 if d['meta']['synthetic'] and d['resistance']['synthetic'] else 'summary is not synthetic')"
       - run: cd web && npx vitest run && npm run build
+      # The layout at 27 phone, tablet and laptop sizes, in Chrome's and Safari's
+      # engines (tests/screens.py): anything running off the screen stops the deploy.
+      - run: make screens-install BROWSERS="chromium webkit"
+      - run: make screens BROWSERS="chromium webkit"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
