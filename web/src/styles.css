@@ -108,6 +108,8 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 .footnote { font-size: 13px; color: var(--muted); margin: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; font-size: 13px; color: var(--ink-2); }
 .block-head .legend { margin-top: 0; }
+/* A little air between a legend and the chart below it. */
+.legend + .chart-pad { padding-top: 28px; }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
 .legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
 .segmented { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 8px; padding: 3px; gap: 2px; }
@@ -297,6 +299,7 @@ Detail + declines
   .topbar-left { min-width: 0; max-width: 100%; }
   .page { padding-block: 28px 48px; }
   .chart-pad { padding: 12px 56px 32px 40px; }
+  .legend + .chart-pad { padding-top: 24px; }
   .chart-pad-wide { padding-right: 72px; }
   .tick-y { left: -40px; width: 34px; }
   .kpi { padding-right: 12px; }
