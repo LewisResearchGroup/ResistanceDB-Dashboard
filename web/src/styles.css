@@ -57,7 +57,7 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 .sitebar-inner { max-width: 1450px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .site-logo img { display: block; height: 72px; width: auto; }
 .site-nav { display: flex; align-items: center; gap: 8px 28px; flex-wrap: wrap; justify-content: flex-end; }
-.site-link { font-family: Anton, var(--sans); font-size: 22px; letter-spacing: 0.01em; color: #000; text-decoration: none; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.site-link { font-family: Anton, var(--sans); font-size: 21px; letter-spacing: 0; color: #000; text-decoration: none; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .site-link:hover, .site-link[aria-current='page'] { text-decoration: underline; }
 .site-button { margin-left: 4px; padding: 23px 31px; border: 1px solid var(--site-accent); border-radius: 14px; color: var(--site-accent); text-decoration: none; font-size: 18px; line-height: 1; }
 .site-button:hover { background: hsl(200 40% 94%); }
