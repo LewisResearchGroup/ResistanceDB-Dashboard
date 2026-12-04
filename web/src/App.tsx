@@ -204,9 +204,15 @@ function demographicsLede(data: Dataset, filters: Filters): React.ReactNode {
 function resistanceLede(data: Dataset): React.ReactNode {
   const res = data.resistance;
   if (!res || !res.drugs.length) return 'Minimum inhibitory concentrations (MICs) of bloodstream isolates.';
+  const micDrugs = res.drugs.filter((d) => d.tested > 0).length;
+  const zoneDrugs = res.drugs.filter((d) => (d.zoneTested ?? 0) > 0).length;
   return (
     <>Minimum inhibitory concentrations (MICs) for {res.isolates.toLocaleString('en-CA')} bloodstream isolates
-      against {res.drugs.length} drugs, a median of {fmt(res.medianTested)} drugs per isolate.</>
+      against {micDrugs} drugs, a median of {fmt(res.medianTested)} drugs per isolate
+      {res.zoneIsolates
+        ? <>, and Kirby-Bauer disk diffusion zone diameters for {res.zoneIsolates.toLocaleString('en-CA')} isolates
+          against {zoneDrugs} drugs.</>
+        : '.'}</>
   );
 }
 
@@ -282,7 +288,8 @@ function Intro({ data, filters, tab }: { data: Dataset; filters: Filters; tab: T
         {tab === 'overview' && <>Bloodstream infections in Calgary, <span className="nowrap">{filters.from}-{filters.to}</span></>}
         {tab === 'organisms' && <>Infections by organism, <span className="nowrap">{filters.from}-{filters.to}</span></>}
         {tab === 'demographics' && <>Patient demographics, <span className="nowrap">{data.meta.years[0]}-{data.meta.years[1]}</span></>}
-        {tab === 'resistance' && 'Antimicrobial susceptibility: MICs'}
+        {tab === 'resistance' && (data.resistance?.zoneIsolates
+          ? 'Antimicrobial susceptibility: MICs and zone diameters' : 'Antimicrobial susceptibility: MICs')}
         {tab === 'mortality' && <>Mortality, <span className="nowrap">{filters.from}-{filters.to}</span></>}
         {tab === 'treatment' && 'Antimicrobial treatment'}
       </h1>
@@ -297,11 +304,11 @@ function Footer() {
       <div className="footer-inner">
         <div>
           <h4>About the data</h4>
-          Bloodstream isolates from Calgary, with their onset setting. MICs come from a separate isolate-level table with no organism or date, keyed by the de-identified isolate ID.
+          Bloodstream isolates from Calgary, with their onset setting. MICs and zone diameters come from separate isolate-level tables with no organism or date, keyed by the de-identified isolate ID.
         </div>
         <div>
           <h4>Methods</h4>
-          Each infection is the first isolate of a 30-day episode; polymicrobial episodes are excluded, and a pathogen counts once per patient per year. Hospital-acquired means collected more than 72 hours after admission. MICs are in mg/L as reported, without interpretation.
+          Each infection is the first isolate of a 30-day episode; polymicrobial episodes are excluded, and a pathogen counts once per patient per year. Hospital-acquired means collected more than 72 hours after admission. MICs are in mg/L and Kirby-Bauer zone diameters in mm, as reported, without interpretation.
         </div>
         {/* Contact is in the site footer below now (Contact page on www.resistancedb.org).
         <div>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Dataset, MicDrug } from '../types';
-import { ChartFrame } from './charts';
-import { countAxis, micBars, RARE } from '../lib/mic';
+import { ChartFrame, tooltipAt } from './charts';
+import { countAxis, micBars, RARE, zoneBars } from '../lib/mic';
 
 interface Props {
   data: Dataset;
@@ -10,12 +10,15 @@ interface Props {
 }
 
 /**
- * MICs from the organism-free MIC table: one row per isolate, its de-identified
- * isolate_id and MICs only, with no organism, interpretation or date. Everything here pools all
- * isolates tested against a drug, whatever the species.
+ * MICs and Kirby-Bauer zone diameters from the organism-free isolate tables:
+ * one row per isolate, its de-identified isolate_id and results only, with no
+ * organism, interpretation or date. Everything here pools all isolates tested
+ * against a drug, whatever the species.
  */
 export function Resistance({ data, selected, onSelect }: Props) {
   const res = data.resistance;
+  // Which distribution the selected drug shows, where it has both.
+  const [measure, setMeasure] = useState<Measure>('mic');
   if (!res || !res.drugs.length) {
     return (
       <p className="empty">
@@ -26,6 +29,9 @@ export function Resistance({ data, selected, onSelect }: Props) {
   const fallback = Math.max(0, res.drugs.findIndex((d) => d.name === 'Ceftriaxone'));
   const current = selected !== null && res.drugs[selected] ? selected : fallback;
   const drug = res.drugs[current];
+  const hasZones = res.drugs.some((d) => (d.zoneTested ?? 0) > 0);
+  // A drug with only one of the two shows that one.
+  const shown: Measure = !drug.tested ? 'zone' : !drug.zoneTested ? 'mic' : measure;
   // Where the chart sits above the table (too narrow for both side by side), a
   // tap far down the table leaves it off screen: bring it back into view. Beside
   // the table it stays in view by itself, so nothing moves.
@@ -39,10 +45,13 @@ export function Resistance({ data, selected, onSelect }: Props) {
     <section className="block" aria-labelledby="mic-h">
       <div className="block-head">
         <div className="block-intro">
-          <h2 id="mic-h">MICs by drug</h2>
+          <h2 id="mic-h">{hasZones ? 'Results by drug' : 'MICs by drug'}</h2>
           <p>
-            Isolates with an MIC for each drug, and the lowest and highest MIC reported, in mg/L. Select a drug
-            to see its distribution.
+            {hasZones
+              ? <>Isolates with an MIC (in mg/L) and with a Kirby-Bauer zone diameter (in mm) for each drug. Select a
+                drug to see its distribution.</>
+              : <>Isolates with an MIC for each drug, and the lowest and highest MIC reported, in mg/L. Select a drug
+                to see its distribution.</>}
           </p>
         </div>
       </div>
@@ -55,11 +64,31 @@ export function Resistance({ data, selected, onSelect }: Props) {
               <div className="eyebrow muted">Selected</div>
               <Download data={data} drug={drug} />
             </div>
-            <h2 id="dist-h">{drug.name}</h2>
-            <p className="num block-caption">
-              MIC distribution of {drug.tested.toLocaleString('en-CA')} isolates, in mg/L.
-            </p>
-            <MicChart drug={drug} />
+            {/* The drug, and beside it (below where there is no room) MIC or zone diameter. */}
+            <div className="mic-title">
+              <h2 id="dist-h">{drug.name}</h2>
+              {drug.tested > 0 && (drug.zoneTested ?? 0) > 0 && (
+                <div className="segmented" role="group" aria-label="Distribution">
+                  <button type="button" aria-pressed={shown === 'mic'} onClick={() => setMeasure('mic')}>MIC</button>
+                  <button type="button" aria-pressed={shown === 'zone'} onClick={() => setMeasure('zone')}>Zone diameter</button>
+                </div>
+              )}
+            </div>
+            {shown === 'mic' ? (
+              <>
+                <p className="num block-caption">
+                  MIC distribution of {drug.tested.toLocaleString('en-CA')} isolates, in mg/L.
+                </p>
+                <MicChart drug={drug} />
+              </>
+            ) : (
+              <>
+                <p className="num block-caption">
+                  Kirby-Bauer zone diameters of {(drug.zoneTested ?? 0).toLocaleString('en-CA')} isolates, in mm.
+                </p>
+                <ZoneChart drug={drug} />
+              </>
+            )}
           </div>
         </div>
         <div className="table-scroll mic-table-wrap">
@@ -67,8 +96,9 @@ export function Resistance({ data, selected, onSelect }: Props) {
             <thead>
               <tr>
                 <th scope="col">Drug</th>
-                <th scope="col" className="num">Isolates</th>
-                <th scope="col" className="num">Range</th>
+                <th scope="col" className="num">{hasZones ? 'MICs' : 'Isolates'}</th>
+                {hasZones && <th scope="col" className="num">Zones</th>}
+                {!hasZones && <th scope="col" className="num">Range</th>}
               </tr>
             </thead>
             <tbody>
@@ -81,8 +111,12 @@ export function Resistance({ data, selected, onSelect }: Props) {
                       {d.name} <abbr className="muted" title={d.name}>{d.abbr}</abbr>
                     </button>
                   </th>
-                  <td className="num">{d.tested.toLocaleString('en-CA')}</td>
-                  <td className="num mic-range">{d.dist[0][0]} to {d.dist[d.dist.length - 1][0]}</td>
+                  <td className="num">{d.tested ? d.tested.toLocaleString('en-CA') : <span className="muted">–</span>}</td>
+                  {hasZones && (
+                    <td className="num">{d.zoneTested ? d.zoneTested.toLocaleString('en-CA') : <span className="muted">–</span>}</td>
+                  )}
+                  {/* With zones, the two counts only: the ranges are in each drug's chart. */}
+                  {!hasZones && <td className="num mic-range">{d.dist[0][0]} to {d.dist[d.dist.length - 1][0]}</td>}
                 </tr>
               ))}
             </tbody>
@@ -92,6 +126,8 @@ export function Resistance({ data, selected, onSelect }: Props) {
     </section>
   );
 }
+
+type Measure = 'mic' | 'zone';
 
 function Download({ data, drug }: { data: Dataset; drug: MicDrug }) {
   // A synthetic file says so in its name, so it is not mistaken for real data.
@@ -103,9 +139,67 @@ function Download({ data, drug }: { data: Dataset; drug: MicDrug }) {
           <path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 11v2.5h11V11" fill="none" stroke="currentColor"
             strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        Download {drug.abbr} MICs (CSV)
+        Download {drug.abbr} {drug.zoneTested ? 'results' : 'MICs'} (CSV)
       </a>
     </div>
+  );
+}
+
+/**
+ * Isolates at each zone diameter, smallest to largest, grouped for reading as
+ * the MICs are (lib/mic.ts): the download keeps every diameter as reported.
+ */
+function ZoneChart({ drug }: { drug: MicDrug }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const bars = useMemo(() => zoneBars(drug.zoneDist ?? []), [drug]);
+  const total = drug.zoneTested ?? 0;
+  const n = bars.length;
+  if (!n) return null;
+  const axis = countAxis(Math.max(...bars.map((b) => b.count)));
+  let run = 0;
+  const cum = bars.map((b) => (run += b.count) / total);
+  const grouped = bars.some((b) => b.reported.length > 1);
+  const h = hover === null ? null : bars[hover];
+
+  return (
+    <>
+      {/* Room under the plot for the longest upright label (about 7 px per character). */}
+      <div className="chart-pad chart-pad-vertical-x"
+        style={{ paddingBottom: 24 + 7 * Math.max(...bars.map((b) => b.label.length)) }}>
+        <ChartFrame
+          verticalX
+          height={260}
+          label={`Bar chart of isolates by zone diameter in mm for ${drug.name}: ${bars.map((b) => `${b.label} ${b.count}`).join(', ')}.`}
+          yTicks={axis.ticks.map((v) => ({ label: v.toLocaleString('en-CA'), frac: v / axis.top }))}
+          xTicks={bars.map((b, i) => ({ label: b.label, frac: (i + 0.5) / n }))}
+          overlay={(
+            <div className="mic-bars" onPointerLeave={() => setHover(null)}>
+              {bars.map((b, i) => (
+                <div key={b.label} className="mic-slot" onPointerEnter={() => setHover(i)}>
+                  <div className={`mic-bar${hover === i ? ' mic-bar-hover' : ''}`} style={{ height: `${(b.count / axis.top) * 100}%` }} />
+                </div>
+              ))}
+              {h && (
+                <div className="tooltip num" style={tooltipAt((hover! + 0.5) / n)}>
+                  <strong>{h.label} mm</strong>
+                  <span>{h.count.toLocaleString('en-CA')} isolates ({((100 * h.count) / total).toFixed(1)}%)</span>
+                  <span>At or below: {(100 * cum[hover!]).toFixed(1)}%</span>
+                  {h.reported.length > 1 && <span className="muted">Reported as {h.reported.join(', ')} mm</span>}
+                </div>
+              )}
+            </div>
+          )}
+        >
+          {null}
+        </ChartFrame>
+      </div>
+      {grouped && (
+        <p className="footnote">
+          For reading, neighbouring diameters with few isolates are grouped; the download keeps every zone
+          diameter as reported.
+        </p>
+      )}
+    </>
   );
 }
 
@@ -142,10 +236,7 @@ function MicChart({ drug }: { drug: MicDrug }) {
                 </div>
               ))}
               {h && (
-                <div className="tooltip num" style={{
-                  left: `${((hover! + 0.5) / n) * 100}%`,
-                  transform: `translateX(${hover! > n / 2 ? 'calc(-100% - 12px)' : '12px'})`,
-                }}>
+                <div className="tooltip num" style={tooltipAt((hover! + 0.5) / n)}>
                   <strong>{h.label} mg/L</strong>
                   <span>{h.count.toLocaleString('en-CA')} isolates ({((100 * h.count) / drug.tested).toFixed(1)}%)</span>
                   <span>At or below: {(100 * cum[hover!]).toFixed(1)}%</span>

@@ -275,6 +275,9 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 .mic-detail { flex: 1 1 440px; min-width: 0; }
 .mic-detail-inner { position: sticky; top: 16px; }
 .mic-detail h2 { font-size: clamp(22px, 4vw, 26px); margin-top: 6px; }
+/* The drug's name, and MIC or zone diameter beside it; below it where there is no room. */
+.mic-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 6px; }
+.mic-title h2 { margin-top: 0; }
 .mic-detail .chart-pad { padding: 24px 8px 36px 48px; }
 .mic-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
 .mic-slot { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
@@ -387,7 +390,7 @@ Detail + declines
   .site-nav > * + *, .sitebar-inner > * + * { margin-left: 24px; }
   .chip > * + *, .chip-trigger > * + *, .chip-popover summary > * + *, .check > * + *,
   .legend span > * + *, .kpi-foot > * + *, .org-body > * + *, .org-head > * + *,
-  .button-outline > * + *, .listbox li > * + *, .mic-detail-head > * + *, .block-head > * + * { margin-left: 8px; }
+  .button-outline > * + *, .listbox li > * + *, .mic-detail-head > * + *, .block-head > * + *, .mic-title > * + * { margin-left: 8px; }
   .tabs > * + *, .segmented > * + * { margin-left: 4px; }
   .mic-bars > * + * { margin-left: 2px; }
   .mic-detail { margin-bottom: 24px; }

@@ -1,4 +1,4 @@
-import type { Dataset, FilterKey, Filters, Tab } from '../types';
+import type { CubeRow, Dataset, FilterKey, Filters, Tab } from '../types';
 import { mean } from './format';
 
 export function yearRange(f: Pick<Filters, 'from' | 'to'>): number[] {
@@ -10,7 +10,7 @@ export function yearRange(f: Pick<Filters, 'from' | 'to'>): number[] {
 const orgSelected = (f: Filters, org: number) => f.orgs.length === 0 || f.orgs.includes(org);
 
 /** Cube rows that pass every filter. */
-export function filterCube(d: Dataset, f: Filters): number[][] {
+export function filterCube(d: Dataset, f: Filters): CubeRow[] {
   return d.cube.filter(([y, o, on, s, a]) =>
     y >= f.from && y <= f.to && orgSelected(f, o)
     && (f.onset === null || on === f.onset)
@@ -35,8 +35,9 @@ export function yearly(d: Dataset, f: Filters): YearStats[] {
     const s = stats[y - f.from];
     s.total += n;
     s.byOnset[on] += n;
-    s.deaths30 += d30;
-    s.known30 += k30;
+    // Null where the release has no 30-day outcomes: none counted.
+    s.deaths30 += d30 ?? 0;
+    s.known30 += k30 ?? 0;
   }
   return stats;
 }

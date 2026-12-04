@@ -13,9 +13,15 @@ export interface MicDrug {
   tested: number;
   /** The drug's download (isolate_id and MIC), relative to the data folder. */
   file: string;
-  /** [MIC label as reported, isolates], lowest to highest. */
+  /** [MIC label as reported, isolates], lowest to highest; empty when only zones were reported. */
   dist: [string, number][];
+  /** Isolates with a Kirby-Bauer zone diameter for this drug (0 or absent: none). */
+  zoneTested?: number;
+  /** [zone diameter in mm, isolates], smallest first. */
+  zoneDist?: [number, number][];
 }
+
+export type CubeRow = [number, number, number, number | null, number | null, number, number | null, number | null];
 
 /** The summary file written by `pipeline/aggregate.py`. */
 export interface Dataset {
@@ -30,12 +36,17 @@ export interface Dataset {
     ageBands: string[];
     /** Age groups used by `ageSexIncidence`. */
     ageSexGroups?: string[];
-    /** Counts after each cohort step (manuscript Figure S1), from pipeline/cohort.py. */
-    cohort?: Record<string, number>;
+    /** Counts after each cohort step (manuscript Figure S1), from pipeline/cohort.py;
+        null for a step not in this release. */
+    cohort?: Record<string, number | null>;
   };
   population: Record<string, number>;
-  /** [year, org, onset, sex, age band, isolates, 30-day deaths, known 30-day outcome] */
-  cube: number[][];
+  /**
+   * [year, org, onset, sex, age band, isolates, 30-day deaths, known 30-day outcome].
+   * Sex, age band and the 30-day columns are null when not in this release
+   * (pipeline/release.py); the first four and isolates always have values.
+   */
+  cube: CubeRow[];
   /** [year, month 1-12, org, isolates] */
   season: number[][];
   /**
@@ -49,6 +60,8 @@ export interface Dataset {
     isolates: number;
     /** Median number of drugs with an MIC per isolate. */
     medianTested: number;
+    /** Isolates with at least one Kirby-Bauer zone diameter. */
+    zoneIsolates?: number;
     drugs: MicDrug[];
   } | null;
   /** [year, org, age-standardized incidence per 100,000], as given (manuscript Figure 2). */

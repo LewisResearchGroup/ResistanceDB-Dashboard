@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { Dataset, Filters, Metric } from '../types';
 import { isUnfiltered, per100k, slope, yearly, type YearStats } from '../lib/data';
 import { fmt, niceMax, pct /* , signed (incidence tile) */ } from '../lib/format';
-import { ChartFrame, H, Spark, W, xAt, yearTicks } from './charts';
+import { ChartFrame, H, Spark, tooltipAt, W, xAt, yearTicks } from './charts';
 
 const ONSET_COLORS: Record<string, string> = {
   'Community onset': 'var(--community)',
@@ -63,7 +63,7 @@ function Kpis({ data, filters, stats, total }: { data: Dataset; filters: Filters
   // Change in percentage points per year, as the beta in manuscript Figure 6C.
   const mortSlope = slope(stats.map((s) => s.year), mort.map((m) => m * 100));
   const patients = isUnfiltered(data, filters) ? data.meta.cohort?.patients : undefined;
-  const hasMortality = data.cube.some((r) => r[7] > 0);
+  const hasMortality = data.cube.some((r) => (r[7] ?? 0) > 0);
 
   const items: Kpi[] = [
     {
@@ -198,10 +198,7 @@ function TrendChart({ data, stats, metric, onMetric }: {
               {hoverStats && (
                 <>
                   <div className="hover-line" style={{ left: `${(xAt(hover!, n) / W) * 100}%` }} />
-                  <div className="tooltip num" style={{
-                    left: `${(xAt(hover!, n) / W) * 100}%`,
-                    transform: `translateX(${hover! > n / 2 ? 'calc(-100% - 12px)' : '12px'})`,
-                  }}>
+                  <div className="tooltip num" style={tooltipAt(xAt(hover!, n) / W)}>
                     <strong>{hoverStats.year}</strong>
                     {onsets.map(({ name, i }) => (
                       <span key={name}>{name}: {show(conv(hoverStats.byOnset[i], hover!))}</span>

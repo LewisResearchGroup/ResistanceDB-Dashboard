@@ -119,6 +119,69 @@ export function micBars(dist: [string, number][], rare = RARE): MicBar[] {
   return bars;
 }
 
+/** A zone diameter bar: one reported millimetre, or a run of rare ones. */
+export interface ZoneBar {
+  label: string;
+  count: number;
+  /** The diameters (mm) in this bar, smallest first. */
+  reported: number[];
+}
+
+/** No zone: the 6 mm disk itself. Always its own bar, as it reads resistant. */
+export const NO_ZONE = 6;
+
+/** Most bars a zone chart shows: more and their labels collide on a narrow phone. */
+export const MAX_ZONE_BARS = 12;
+
+/**
+ * Plot bars from a drug's zone diameters ([mm, isolates], any order), as for
+ * MICs: reported diameters only, and neighbouring ones that are each rare
+ * merged into one bar labelled with their range. Rare starts at under `rare`
+ * of the isolates, or a single isolate; while there are more than `max`
+ * bars (small tables, where most diameters hold a few isolates) the bar is
+ * raised, so diameters with fewer isolates are grouped first. The download
+ * keeps every diameter as reported.
+ */
+export function zoneBars(dist: [number, number][], rare = RARE, max = MAX_ZONE_BARS): ZoneBar[] {
+  const total = dist.reduce((a, [, n]) => a + n, 0);
+  const sorted = dist.filter(([, n]) => n > 0).sort((a, b) => a[0] - b[0]);
+  let cutoff = Math.max(rare * total, 2);
+  let bars = groupRare(sorted, cutoff);
+  // Each step groups at least one more diameter, until all but 6 mm are one bar.
+  while (bars.length > max && cutoff <= total) {
+    cutoff = Math.min(...sorted.filter(([mm, n]) => mm !== NO_ZONE && n >= cutoff).map(([, n]) => n)) + 1;
+    bars = groupRare(sorted, cutoff);
+  }
+  return bars;
+}
+
+/** Bars with neighbouring diameters under `cutoff` isolates merged; 6 mm keeps its own. */
+function groupRare(sorted: [number, number][], cutoff: number): ZoneBar[] {
+  const bars: ZoneBar[] = [];
+  let run: [number, number][] = [];
+  const flush = () => {
+    if (!run.length) return;
+    const first = run[0][0];
+    const last = run[run.length - 1][0];
+    bars.push({
+      label: first === last ? String(first) : `${first}–${last}`,
+      count: run.reduce((a, [, n]) => a + n, 0),
+      reported: run.map(([mm]) => mm),
+    });
+    run = [];
+  };
+  for (const [mm, n] of sorted) {
+    if (mm !== NO_ZONE && n < cutoff) {
+      run.push([mm, n]);
+    } else {
+      flush();
+      bars.push({ label: String(mm), count: n, reported: [mm] });
+    }
+  }
+  flush();
+  return bars;
+}
+
 /** Whole-number axis for counts: about four steps of 1, 2 or 5 times a power of ten. */
 export function countAxis(max: number): { top: number; ticks: number[] } {
   if (max <= 0) return { top: 1, ticks: [0, 1] };
