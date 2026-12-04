@@ -64,7 +64,14 @@ reported: `<=0.25`, `2`, `>32`. An empty cell means not tested.
 
 Interpretations are left out because breakpoints depend on the organism. The
 website gets each drug's isolate count and MIC distribution, and one download
-per drug (`isolate_id`, MIC). The rules are in `pipeline/resistance.py`.
+per drug (`isolate_id`, MIC, zone diameter). The rules are in `pipeline/resistance.py`.
+
+Kirby-Bauer disk diffusion results come the same way in
+`data/zone-isolates.csv` (optional): `isolate_id` and one column per drug,
+holding the zone diameter in whole millimetres, from 6 (the disk itself, no
+zone) up. The same columns are refused. `make mic-apl` builds it from the
+`KB` column of the APL export, dropping values that are not a diameter and
+diameters under 6 mm, and keeping the smaller where an isolate has two.
 
 The table has no organism, but `isolate_id` is the key of the de-identified
 export (`ast_results` carries `ORG_LONG_NAME`), so anyone holding the export

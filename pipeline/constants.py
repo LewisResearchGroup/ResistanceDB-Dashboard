@@ -79,27 +79,6 @@ DRUGS = [
     'Trimethoprim-sulfamethoxazole', 'Vancomycin', 'Voriconazole'
 ]
 
-# Display order of drugs on the Resistance tab: penicillins, cephalosporins,
-# carbapenems, aminoglycosides, others, then antifungals. Drugs not listed
-# follow alphabetically.
-DRUG_ORDER = [
-    'Penicillin', 'Ampicillin', 'Ampicillin-sulbactam', 'Amoxicillin', 'Amoxicillin-clavulanate', 'Cloxacillin',
-    'Piperacillin', 'Piperacillin-tazobactam', 'Ticarcillin-clavulanate',
-    'Cephalexin', 'Cephalothin', 'Cefazolin', 'Cefoxitin', 'Cefuroxime', 'Cefixime',
-    'Cefpodoxime', 'Cefotaxime', 'Ceftriaxone', 'Ceftazidime', 'Cefepime',
-    'Ceftaroline', 'Ceftobiprole', 'Ceftazidime-avibactam', 'Ceftolozane-tazobactam',
-    'Cefiderocol', 'Aztreonam', 'Ertapenem', 'Imipenem', 'Imipenem-relebactam', 'Meropenem',
-    'Gentamicin', 'Tobramycin', 'Amikacin', 'Plazomicin', 'Streptomycin',
-    'Ciprofloxacin', 'Levofloxacin', 'Moxifloxacin', 'Norfloxacin', 'Nalidixic Acid',
-    'Trimethoprim-sulfamethoxazole', 'Trimethoprim', 'Nitrofurantoin', 'Fosfomycin',
-    'Erythromycin', 'Azithromycin', 'Clindamycin', 'Vancomycin', 'Daptomycin',
-    'Linezolid', 'Quinupristin-dalfopristin', 'Tetracycline', 'Doxycycline',
-    'Minocycline', 'Tigecycline', 'Chloramphenicol', 'Rifampin', 'Fusidic Acid',
-    'Mupirocin', 'Metronidazole', 'Colistin',
-    'Fluconazole', 'Itraconazole', 'Ketoconazole', 'Posaconazole', 'Voriconazole',
-    'Anidulafungin', 'Caspofungin', 'Micafungin', 'Amphotericin B', '5-Fluorocytosine',
-]
-
 DRUG_ABBR = {
     '5-Fluorocytosine': '5FC', 'Amikacin': 'AMK', 'Amoxicillin': 'AMX',
     'Amoxicillin-clavulanate': 'AMC', 'Amphotericin B': 'AMB', 'Ampicillin': 'AMP',

@@ -26,6 +26,12 @@ Steps, each logged with its count:
    (``Neg``, ``Pos``, ``Syn-S``, ``CODE N/A``, ...) are dropped.
 4. Where an isolate has two different MICs for a drug (for example an
    automated result and a gradient strip), the higher one is kept.
+
+With ``--zones-out`` it also writes the Kirby-Bauer table, the same way from
+the ``KB`` column: zone diameters in whole mm for the same isolates and drugs.
+Values that are not a diameter (``N``, ``P``, ``Y``, ...) and diameters under
+6 mm (smaller than the disk, so entry errors) are dropped; where an isolate has
+two zones for a drug, the smaller (the more resistant reading) is kept.
 """
 
 import argparse
@@ -105,6 +111,35 @@ def mic_long(ast, ids):
     return df[["isolate_id", "drug", "mic"]]
 
 
+def zone_long(ast, ids):
+    """Rows of (isolate, drug, zone mm) for the selected isolates, cleaned and one per isolate and drug."""
+    df = ast[ast.isolate_id.isin(ids) & ast.KB.notna() & ast.ANTIBIOTIC.notna()]
+    df = df.assign(drug=df.ANTIBIOTIC.str.strip().replace(ANTIBIOTIC_NAMES),
+                   zone=pd.to_numeric(df.KB.astype("string").str.strip(), errors="coerce"))
+    df = df[df.drug.isin(C.DRUGS)]
+    bad = df.zone.isna() | (df.zone % 1 != 0)
+    logging.info("zones: dropped %d values that are not a diameter in mm: %s", bad.sum(),
+                 df.KB[bad].astype(str).value_counts().head(8).to_dict())
+    df = df[~bad]
+    small = df.zone < resistance.ZONE_MIN
+    logging.info("zones: dropped %d diameters under %d mm (smaller than the disk)", small.sum(), resistance.ZONE_MIN)
+    df = df[~small]
+    df = df.sort_values("zone").drop_duplicates(["isolate_id", "drug"], keep="first")
+    return df.assign(zone=df.zone.astype(int))[["isolate_id", "drug", "zone"]]
+
+
+def build_zones(ast, isolates):
+    """The Kirby-Bauer table: isolate_id and one column of zone diameters (mm) per drug."""
+    long = zone_long(ast, select_isolates(isolates, ast))
+    wide = long.pivot(index="isolate_id", columns="drug", values="zone").reset_index()
+    wide.columns.name = None
+    drugs = resistance.drug_order(c for c in wide.columns if c != "isolate_id")
+    wide = wide[["isolate_id"] + drugs].sort_values("isolate_id")
+    for d in drugs:
+        wide[d] = wide[d].astype("Int64")
+    return wide
+
+
 def build(ast, isolates, seed=None):
     ids = select_isolates(isolates, ast)
     long = mic_long(ast, ids)
@@ -118,12 +153,19 @@ def main(argv=None):
     parser.add_argument("--ast", type=Path, required=True, help="ast_results.csv or .parquet")
     parser.add_argument("--isolates", type=Path, required=True, help="isolates.csv or .parquet")
     parser.add_argument("--out", type=Path, default=Path("data/mic-isolates.csv"))
+    parser.add_argument("--zones-out", type=Path, default=None,
+                        help="also write the Kirby-Bauer zone diameter table here")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    table = build(_read(args.ast), _read(args.isolates))
+    ast, isolates = _read(args.ast), _read(args.isolates)
+    table = build(ast, isolates)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(args.out, index=False)
     logging.info("wrote %s (%d isolates, %d drugs)", args.out, len(table), table.shape[1] - 1)
+    if args.zones_out:
+        zones = build_zones(ast, isolates)
+        zones.to_csv(args.zones_out, index=False)
+        logging.info("wrote %s (%d isolates, %d drugs)", args.zones_out, len(zones), zones.shape[1] - 1)
 
 
 if __name__ == "__main__":
