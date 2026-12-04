@@ -394,7 +394,7 @@ def main(argv=None):
         review.mkdir()
         for name, rows in release.tables(summary).items():
             with open(review / f"{name}.csv", "w", newline="") as f:
-                csv.writer(f).writerows(rows)
+                csv.writer(f, lineterminator="\n").writerows(rows)
         logging.info("wrote the released tables, readable, to %s", review)
     if args.export_dir:
         args.export_dir.mkdir(parents=True, exist_ok=True)
