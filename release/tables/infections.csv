@@ -1,0 +1,509 @@
+year,organism,onset,infections
+2006,Escherichia coli,Community onset,344
+2006,Escherichia coli,Hospital-acquired,46
+2006,Staphylococcus aureus,Community onset,169
+2006,Staphylococcus aureus,Hospital-acquired,101
+2006,Klebsiella pneumoniae,Community onset,59
+2006,Klebsiella pneumoniae,Hospital-acquired,16
+2006,Streptococcus pneumoniae,Community onset,102
+2006,Streptococcus pneumoniae,Hospital-acquired,3
+2006,Enterococcus faecalis,Community onset,36
+2006,Enterococcus faecalis,Hospital-acquired,22
+2006,Group A Streptococcus,Community onset,42
+2006,Group A Streptococcus,Hospital-acquired,3
+2006,Pseudomonas aeruginosa,Community onset,6
+2006,Pseudomonas aeruginosa,Hospital-acquired,8
+2006,Group B Streptococcus,Community onset,33
+2006,Group B Streptococcus,Hospital-acquired,4
+2006,Enterococcus faecium,Community onset,5
+2006,Enterococcus faecium,Hospital-acquired,19
+2006,Klebsiella oxytoca,Community onset,9
+2006,Klebsiella oxytoca,Hospital-acquired,3
+2006,Group G Streptococcus,Community onset,12
+2006,Candida albicans,Community onset,2
+2006,Nakaseomyces glabrata,Community onset,5
+2006,Nakaseomyces glabrata,Hospital-acquired,5
+2006,Group C Streptococcus,Community onset,6
+2006,Group C Streptococcus,Hospital-acquired,1
+2006,Other Candida species,Community onset,1
+2006,Other Candida species,Hospital-acquired,4
+2006,Group D Streptococcus,Community onset,6
+2006,Group D Streptococcus,Hospital-acquired,1
+2007,Escherichia coli,Community onset,331
+2007,Escherichia coli,Hospital-acquired,56
+2007,Staphylococcus aureus,Community onset,207
+2007,Staphylococcus aureus,Hospital-acquired,98
+2007,Klebsiella pneumoniae,Community onset,57
+2007,Klebsiella pneumoniae,Hospital-acquired,19
+2007,Streptococcus pneumoniae,Community onset,111
+2007,Streptococcus pneumoniae,Hospital-acquired,2
+2007,Enterococcus faecalis,Community onset,29
+2007,Enterococcus faecalis,Hospital-acquired,16
+2007,Group A Streptococcus,Community onset,57
+2007,Group A Streptococcus,Hospital-acquired,3
+2007,Pseudomonas aeruginosa,Community onset,4
+2007,Pseudomonas aeruginosa,Hospital-acquired,4
+2007,Group B Streptococcus,Community onset,33
+2007,Group B Streptococcus,Hospital-acquired,4
+2007,Enterococcus faecium,Community onset,6
+2007,Enterococcus faecium,Hospital-acquired,10
+2007,Klebsiella oxytoca,Community onset,9
+2007,Klebsiella oxytoca,Hospital-acquired,12
+2007,Group G Streptococcus,Community onset,14
+2007,Candida albicans,Community onset,1
+2007,Candida albicans,Hospital-acquired,2
+2007,Nakaseomyces glabrata,Community onset,6
+2007,Nakaseomyces glabrata,Hospital-acquired,3
+2007,Group C Streptococcus,Community onset,9
+2007,Other Candida species,Hospital-acquired,5
+2007,Group D Streptococcus,Community onset,3
+2008,Escherichia coli,Community onset,350
+2008,Escherichia coli,Hospital-acquired,65
+2008,Staphylococcus aureus,Community onset,185
+2008,Staphylococcus aureus,Hospital-acquired,68
+2008,Klebsiella pneumoniae,Community onset,51
+2008,Klebsiella pneumoniae,Hospital-acquired,18
+2008,Streptococcus pneumoniae,Community onset,68
+2008,Streptococcus pneumoniae,Hospital-acquired,4
+2008,Enterococcus faecalis,Community onset,31
+2008,Enterococcus faecalis,Hospital-acquired,16
+2008,Group A Streptococcus,Community onset,43
+2008,Group A Streptococcus,Hospital-acquired,1
+2008,Pseudomonas aeruginosa,Community onset,3
+2008,Pseudomonas aeruginosa,Hospital-acquired,4
+2008,Group B Streptococcus,Community onset,24
+2008,Group B Streptococcus,Hospital-acquired,5
+2008,Enterococcus faecium,Community onset,12
+2008,Enterococcus faecium,Hospital-acquired,16
+2008,Klebsiella oxytoca,Community onset,10
+2008,Klebsiella oxytoca,Hospital-acquired,9
+2008,Group G Streptococcus,Community onset,16
+2008,Group G Streptococcus,Hospital-acquired,1
+2008,Candida albicans,Hospital-acquired,1
+2008,Nakaseomyces glabrata,Community onset,5
+2008,Nakaseomyces glabrata,Hospital-acquired,5
+2008,Group C Streptococcus,Community onset,7
+2008,Other Candida species,Hospital-acquired,4
+2008,Group D Streptococcus,Community onset,2
+2009,Escherichia coli,Community onset,370
+2009,Escherichia coli,Hospital-acquired,62
+2009,Staphylococcus aureus,Community onset,201
+2009,Staphylococcus aureus,Hospital-acquired,80
+2009,Klebsiella pneumoniae,Community onset,55
+2009,Klebsiella pneumoniae,Hospital-acquired,21
+2009,Streptococcus pneumoniae,Community onset,47
+2009,Streptococcus pneumoniae,Hospital-acquired,3
+2009,Enterococcus faecalis,Community onset,26
+2009,Enterococcus faecalis,Hospital-acquired,23
+2009,Group A Streptococcus,Community onset,42
+2009,Pseudomonas aeruginosa,Community onset,7
+2009,Pseudomonas aeruginosa,Hospital-acquired,5
+2009,Group B Streptococcus,Community onset,31
+2009,Group B Streptococcus,Hospital-acquired,4
+2009,Enterococcus faecium,Community onset,8
+2009,Enterococcus faecium,Hospital-acquired,12
+2009,Klebsiella oxytoca,Community onset,10
+2009,Klebsiella oxytoca,Hospital-acquired,11
+2009,Group G Streptococcus,Community onset,18
+2009,Group G Streptococcus,Hospital-acquired,1
+2009,Candida albicans,Community onset,1
+2009,Candida albicans,Hospital-acquired,4
+2009,Nakaseomyces glabrata,Community onset,4
+2009,Nakaseomyces glabrata,Hospital-acquired,6
+2009,Group C Streptococcus,Community onset,5
+2009,Other Candida species,Community onset,3
+2009,Other Candida species,Hospital-acquired,2
+2009,Group D Streptococcus,Community onset,6
+2009,Group D Streptococcus,Hospital-acquired,1
+2010,Escherichia coli,Community onset,347
+2010,Escherichia coli,Hospital-acquired,59
+2010,Staphylococcus aureus,Community onset,185
+2010,Staphylococcus aureus,Hospital-acquired,80
+2010,Klebsiella pneumoniae,Community onset,63
+2010,Klebsiella pneumoniae,Hospital-acquired,26
+2010,Streptococcus pneumoniae,Community onset,62
+2010,Streptococcus pneumoniae,Hospital-acquired,3
+2010,Enterococcus faecalis,Community onset,37
+2010,Enterococcus faecalis,Hospital-acquired,13
+2010,Group A Streptococcus,Community onset,39
+2010,Group A Streptococcus,Hospital-acquired,3
+2010,Pseudomonas aeruginosa,Community onset,13
+2010,Pseudomonas aeruginosa,Hospital-acquired,18
+2010,Group B Streptococcus,Community onset,41
+2010,Enterococcus faecium,Community onset,9
+2010,Enterococcus faecium,Hospital-acquired,13
+2010,Klebsiella oxytoca,Community onset,8
+2010,Klebsiella oxytoca,Hospital-acquired,5
+2010,Group G Streptococcus,Community onset,15
+2010,Candida albicans,Community onset,7
+2010,Candida albicans,Hospital-acquired,15
+2010,Nakaseomyces glabrata,Community onset,2
+2010,Nakaseomyces glabrata,Hospital-acquired,4
+2010,Group C Streptococcus,Community onset,6
+2010,Other Candida species,Hospital-acquired,3
+2010,Group D Streptococcus,Community onset,5
+2010,Group D Streptococcus,Hospital-acquired,2
+2011,Escherichia coli,Community onset,399
+2011,Escherichia coli,Hospital-acquired,82
+2011,Staphylococcus aureus,Community onset,196
+2011,Staphylococcus aureus,Hospital-acquired,70
+2011,Klebsiella pneumoniae,Community onset,70
+2011,Klebsiella pneumoniae,Hospital-acquired,27
+2011,Streptococcus pneumoniae,Community onset,81
+2011,Streptococcus pneumoniae,Hospital-acquired,6
+2011,Enterococcus faecalis,Community onset,40
+2011,Enterococcus faecalis,Hospital-acquired,19
+2011,Group A Streptococcus,Community onset,45
+2011,Group A Streptococcus,Hospital-acquired,2
+2011,Pseudomonas aeruginosa,Community onset,17
+2011,Pseudomonas aeruginosa,Hospital-acquired,19
+2011,Group B Streptococcus,Community onset,35
+2011,Group B Streptococcus,Hospital-acquired,9
+2011,Enterococcus faecium,Community onset,10
+2011,Enterococcus faecium,Hospital-acquired,19
+2011,Klebsiella oxytoca,Community onset,13
+2011,Klebsiella oxytoca,Hospital-acquired,7
+2011,Group G Streptococcus,Community onset,22
+2011,Candida albicans,Community onset,9
+2011,Candida albicans,Hospital-acquired,8
+2011,Nakaseomyces glabrata,Community onset,4
+2011,Nakaseomyces glabrata,Hospital-acquired,6
+2011,Group C Streptococcus,Community onset,5
+2011,Other Candida species,Community onset,3
+2011,Other Candida species,Hospital-acquired,3
+2011,Group D Streptococcus,Community onset,6
+2012,Escherichia coli,Community onset,480
+2012,Escherichia coli,Hospital-acquired,64
+2012,Staphylococcus aureus,Community onset,239
+2012,Staphylococcus aureus,Hospital-acquired,89
+2012,Klebsiella pneumoniae,Community onset,87
+2012,Klebsiella pneumoniae,Hospital-acquired,30
+2012,Streptococcus pneumoniae,Community onset,109
+2012,Streptococcus pneumoniae,Hospital-acquired,4
+2012,Enterococcus faecalis,Community onset,38
+2012,Enterococcus faecalis,Hospital-acquired,30
+2012,Group A Streptococcus,Community onset,60
+2012,Group A Streptococcus,Hospital-acquired,1
+2012,Pseudomonas aeruginosa,Community onset,27
+2012,Pseudomonas aeruginosa,Hospital-acquired,14
+2012,Group B Streptococcus,Community onset,37
+2012,Group B Streptococcus,Hospital-acquired,5
+2012,Enterococcus faecium,Community onset,12
+2012,Enterococcus faecium,Hospital-acquired,17
+2012,Klebsiella oxytoca,Community onset,19
+2012,Klebsiella oxytoca,Hospital-acquired,6
+2012,Group G Streptococcus,Community onset,18
+2012,Group G Streptococcus,Hospital-acquired,3
+2012,Candida albicans,Community onset,6
+2012,Candida albicans,Hospital-acquired,7
+2012,Nakaseomyces glabrata,Community onset,9
+2012,Nakaseomyces glabrata,Hospital-acquired,5
+2012,Group C Streptococcus,Community onset,12
+2012,Group C Streptococcus,Hospital-acquired,1
+2012,Other Candida species,Community onset,4
+2012,Other Candida species,Hospital-acquired,3
+2012,Group D Streptococcus,Community onset,4
+2012,Group D Streptococcus,Hospital-acquired,2
+2013,Escherichia coli,Community onset,532
+2013,Escherichia coli,Hospital-acquired,78
+2013,Staphylococcus aureus,Community onset,244
+2013,Staphylococcus aureus,Hospital-acquired,92
+2013,Klebsiella pneumoniae,Community onset,92
+2013,Klebsiella pneumoniae,Hospital-acquired,37
+2013,Streptococcus pneumoniae,Community onset,79
+2013,Streptococcus pneumoniae,Hospital-acquired,1
+2013,Enterococcus faecalis,Community onset,47
+2013,Enterococcus faecalis,Hospital-acquired,16
+2013,Group A Streptococcus,Community onset,50
+2013,Group A Streptococcus,Hospital-acquired,1
+2013,Pseudomonas aeruginosa,Community onset,23
+2013,Pseudomonas aeruginosa,Hospital-acquired,17
+2013,Group B Streptococcus,Community onset,45
+2013,Group B Streptococcus,Hospital-acquired,2
+2013,Enterococcus faecium,Community onset,8
+2013,Enterococcus faecium,Hospital-acquired,22
+2013,Klebsiella oxytoca,Community onset,15
+2013,Klebsiella oxytoca,Hospital-acquired,8
+2013,Group G Streptococcus,Community onset,24
+2013,Group G Streptococcus,Hospital-acquired,1
+2013,Candida albicans,Community onset,8
+2013,Candida albicans,Hospital-acquired,11
+2013,Nakaseomyces glabrata,Community onset,4
+2013,Nakaseomyces glabrata,Hospital-acquired,4
+2013,Group C Streptococcus,Community onset,10
+2013,Group C Streptococcus,Hospital-acquired,1
+2013,Other Candida species,Community onset,1
+2013,Other Candida species,Hospital-acquired,4
+2013,Group D Streptococcus,Community onset,6
+2014,Escherichia coli,Community onset,517
+2014,Escherichia coli,Hospital-acquired,80
+2014,Staphylococcus aureus,Community onset,299
+2014,Staphylococcus aureus,Hospital-acquired,93
+2014,Klebsiella pneumoniae,Community onset,95
+2014,Klebsiella pneumoniae,Hospital-acquired,31
+2014,Streptococcus pneumoniae,Community onset,109
+2014,Streptococcus pneumoniae,Hospital-acquired,2
+2014,Enterococcus faecalis,Community onset,37
+2014,Enterococcus faecalis,Hospital-acquired,11
+2014,Group A Streptococcus,Community onset,74
+2014,Group A Streptococcus,Hospital-acquired,3
+2014,Pseudomonas aeruginosa,Community onset,23
+2014,Pseudomonas aeruginosa,Hospital-acquired,16
+2014,Group B Streptococcus,Community onset,47
+2014,Group B Streptococcus,Hospital-acquired,2
+2014,Enterococcus faecium,Community onset,11
+2014,Enterococcus faecium,Hospital-acquired,20
+2014,Klebsiella oxytoca,Community onset,14
+2014,Klebsiella oxytoca,Hospital-acquired,2
+2014,Group G Streptococcus,Community onset,18
+2014,Group G Streptococcus,Hospital-acquired,4
+2014,Candida albicans,Community onset,7
+2014,Candida albicans,Hospital-acquired,21
+2014,Nakaseomyces glabrata,Community onset,2
+2014,Nakaseomyces glabrata,Hospital-acquired,7
+2014,Group C Streptococcus,Community onset,8
+2014,Other Candida species,Community onset,4
+2014,Other Candida species,Hospital-acquired,3
+2014,Group D Streptococcus,Community onset,5
+2015,Escherichia coli,Community onset,596
+2015,Escherichia coli,Hospital-acquired,89
+2015,Staphylococcus aureus,Community onset,302
+2015,Staphylococcus aureus,Hospital-acquired,82
+2015,Klebsiella pneumoniae,Community onset,108
+2015,Klebsiella pneumoniae,Hospital-acquired,39
+2015,Streptococcus pneumoniae,Community onset,129
+2015,Streptococcus pneumoniae,Hospital-acquired,5
+2015,Enterococcus faecalis,Community onset,43
+2015,Enterococcus faecalis,Hospital-acquired,29
+2015,Group A Streptococcus,Community onset,57
+2015,Group A Streptococcus,Hospital-acquired,3
+2015,Pseudomonas aeruginosa,Community onset,34
+2015,Pseudomonas aeruginosa,Hospital-acquired,18
+2015,Group B Streptococcus,Community onset,41
+2015,Group B Streptococcus,Hospital-acquired,6
+2015,Enterococcus faecium,Community onset,15
+2015,Enterococcus faecium,Hospital-acquired,17
+2015,Klebsiella oxytoca,Community onset,20
+2015,Klebsiella oxytoca,Hospital-acquired,10
+2015,Group G Streptococcus,Community onset,28
+2015,Group G Streptococcus,Hospital-acquired,1
+2015,Candida albicans,Community onset,6
+2015,Candida albicans,Hospital-acquired,8
+2015,Nakaseomyces glabrata,Community onset,1
+2015,Nakaseomyces glabrata,Hospital-acquired,7
+2015,Group C Streptococcus,Community onset,15
+2015,Group C Streptococcus,Hospital-acquired,1
+2015,Other Candida species,Community onset,1
+2015,Other Candida species,Hospital-acquired,4
+2015,Group D Streptococcus,Community onset,9
+2016,Escherichia coli,Community onset,557
+2016,Escherichia coli,Hospital-acquired,72
+2016,Staphylococcus aureus,Community onset,334
+2016,Staphylococcus aureus,Hospital-acquired,89
+2016,Klebsiella pneumoniae,Community onset,93
+2016,Klebsiella pneumoniae,Hospital-acquired,36
+2016,Streptococcus pneumoniae,Community onset,125
+2016,Enterococcus faecalis,Community onset,45
+2016,Enterococcus faecalis,Hospital-acquired,18
+2016,Group A Streptococcus,Community onset,71
+2016,Group A Streptococcus,Hospital-acquired,9
+2016,Pseudomonas aeruginosa,Community onset,38
+2016,Pseudomonas aeruginosa,Hospital-acquired,19
+2016,Group B Streptococcus,Community onset,39
+2016,Group B Streptococcus,Hospital-acquired,3
+2016,Enterococcus faecium,Community onset,10
+2016,Enterococcus faecium,Hospital-acquired,24
+2016,Klebsiella oxytoca,Community onset,16
+2016,Klebsiella oxytoca,Hospital-acquired,14
+2016,Group G Streptococcus,Community onset,19
+2016,Candida albicans,Community onset,10
+2016,Candida albicans,Hospital-acquired,10
+2016,Nakaseomyces glabrata,Community onset,4
+2016,Nakaseomyces glabrata,Hospital-acquired,5
+2016,Group C Streptococcus,Community onset,12
+2016,Group C Streptococcus,Hospital-acquired,3
+2016,Other Candida species,Community onset,1
+2016,Other Candida species,Hospital-acquired,2
+2016,Group D Streptococcus,Community onset,8
+2017,Escherichia coli,Community onset,626
+2017,Escherichia coli,Hospital-acquired,89
+2017,Staphylococcus aureus,Community onset,309
+2017,Staphylococcus aureus,Hospital-acquired,89
+2017,Klebsiella pneumoniae,Community onset,95
+2017,Klebsiella pneumoniae,Hospital-acquired,40
+2017,Streptococcus pneumoniae,Community onset,117
+2017,Streptococcus pneumoniae,Hospital-acquired,1
+2017,Enterococcus faecalis,Community onset,49
+2017,Enterococcus faecalis,Hospital-acquired,17
+2017,Group A Streptococcus,Community onset,97
+2017,Group A Streptococcus,Hospital-acquired,4
+2017,Pseudomonas aeruginosa,Community onset,31
+2017,Pseudomonas aeruginosa,Hospital-acquired,22
+2017,Group B Streptococcus,Community onset,49
+2017,Group B Streptococcus,Hospital-acquired,4
+2017,Enterococcus faecium,Community onset,13
+2017,Enterococcus faecium,Hospital-acquired,16
+2017,Klebsiella oxytoca,Community onset,28
+2017,Klebsiella oxytoca,Hospital-acquired,4
+2017,Group G Streptococcus,Community onset,31
+2017,Candida albicans,Community onset,9
+2017,Candida albicans,Hospital-acquired,12
+2017,Nakaseomyces glabrata,Community onset,4
+2017,Nakaseomyces glabrata,Hospital-acquired,4
+2017,Group C Streptococcus,Community onset,20
+2017,Other Candida species,Community onset,5
+2017,Other Candida species,Hospital-acquired,1
+2017,Group D Streptococcus,Community onset,8
+2017,Group D Streptococcus,Hospital-acquired,1
+2018,Escherichia coli,Community onset,614
+2018,Escherichia coli,Hospital-acquired,80
+2018,Staphylococcus aureus,Community onset,335
+2018,Staphylococcus aureus,Hospital-acquired,81
+2018,Klebsiella pneumoniae,Community onset,113
+2018,Klebsiella pneumoniae,Hospital-acquired,28
+2018,Streptococcus pneumoniae,Community onset,144
+2018,Streptococcus pneumoniae,Hospital-acquired,3
+2018,Enterococcus faecalis,Community onset,52
+2018,Enterococcus faecalis,Hospital-acquired,22
+2018,Group A Streptococcus,Community onset,74
+2018,Group A Streptococcus,Hospital-acquired,4
+2018,Pseudomonas aeruginosa,Community onset,35
+2018,Pseudomonas aeruginosa,Hospital-acquired,25
+2018,Group B Streptococcus,Community onset,51
+2018,Group B Streptococcus,Hospital-acquired,6
+2018,Enterococcus faecium,Community onset,12
+2018,Enterococcus faecium,Hospital-acquired,19
+2018,Klebsiella oxytoca,Community onset,27
+2018,Klebsiella oxytoca,Hospital-acquired,10
+2018,Group G Streptococcus,Community onset,23
+2018,Group G Streptococcus,Hospital-acquired,4
+2018,Candida albicans,Community onset,7
+2018,Candida albicans,Hospital-acquired,12
+2018,Nakaseomyces glabrata,Community onset,4
+2018,Nakaseomyces glabrata,Hospital-acquired,4
+2018,Group C Streptococcus,Community onset,21
+2018,Group C Streptococcus,Hospital-acquired,1
+2018,Other Candida species,Community onset,3
+2018,Other Candida species,Hospital-acquired,3
+2018,Group D Streptococcus,Community onset,4
+2019,Escherichia coli,Community onset,615
+2019,Escherichia coli,Hospital-acquired,63
+2019,Staphylococcus aureus,Community onset,328
+2019,Staphylococcus aureus,Hospital-acquired,86
+2019,Klebsiella pneumoniae,Community onset,99
+2019,Klebsiella pneumoniae,Hospital-acquired,27
+2019,Streptococcus pneumoniae,Community onset,103
+2019,Streptococcus pneumoniae,Hospital-acquired,3
+2019,Enterococcus faecalis,Community onset,44
+2019,Enterococcus faecalis,Hospital-acquired,16
+2019,Group A Streptococcus,Community onset,82
+2019,Group A Streptococcus,Hospital-acquired,2
+2019,Pseudomonas aeruginosa,Community onset,32
+2019,Pseudomonas aeruginosa,Hospital-acquired,18
+2019,Group B Streptococcus,Community onset,55
+2019,Group B Streptococcus,Hospital-acquired,4
+2019,Enterococcus faecium,Community onset,13
+2019,Enterococcus faecium,Hospital-acquired,11
+2019,Klebsiella oxytoca,Community onset,40
+2019,Klebsiella oxytoca,Hospital-acquired,9
+2019,Group G Streptococcus,Community onset,30
+2019,Group G Streptococcus,Hospital-acquired,2
+2019,Candida albicans,Community onset,6
+2019,Candida albicans,Hospital-acquired,13
+2019,Nakaseomyces glabrata,Community onset,5
+2019,Nakaseomyces glabrata,Hospital-acquired,4
+2019,Group C Streptococcus,Community onset,15
+2019,Other Candida species,Hospital-acquired,4
+2019,Group D Streptococcus,Community onset,5
+2019,Group D Streptococcus,Hospital-acquired,1
+2020,Escherichia coli,Community onset,589
+2020,Escherichia coli,Hospital-acquired,68
+2020,Staphylococcus aureus,Community onset,298
+2020,Staphylococcus aureus,Hospital-acquired,91
+2020,Klebsiella pneumoniae,Community onset,122
+2020,Klebsiella pneumoniae,Hospital-acquired,38
+2020,Streptococcus pneumoniae,Community onset,65
+2020,Streptococcus pneumoniae,Hospital-acquired,3
+2020,Enterococcus faecalis,Community onset,59
+2020,Enterococcus faecalis,Hospital-acquired,28
+2020,Group A Streptococcus,Community onset,66
+2020,Group A Streptococcus,Hospital-acquired,5
+2020,Pseudomonas aeruginosa,Community onset,39
+2020,Pseudomonas aeruginosa,Hospital-acquired,24
+2020,Group B Streptococcus,Community onset,49
+2020,Group B Streptococcus,Hospital-acquired,5
+2020,Enterococcus faecium,Community onset,21
+2020,Enterococcus faecium,Hospital-acquired,12
+2020,Klebsiella oxytoca,Community onset,27
+2020,Klebsiella oxytoca,Hospital-acquired,8
+2020,Group G Streptococcus,Community onset,20
+2020,Group G Streptococcus,Hospital-acquired,2
+2020,Candida albicans,Community onset,4
+2020,Candida albicans,Hospital-acquired,5
+2020,Nakaseomyces glabrata,Community onset,11
+2020,Nakaseomyces glabrata,Hospital-acquired,8
+2020,Group C Streptococcus,Community onset,12
+2020,Other Candida species,Community onset,2
+2020,Other Candida species,Hospital-acquired,8
+2020,Group D Streptococcus,Community onset,6
+2020,Group D Streptococcus,Hospital-acquired,2
+2021,Escherichia coli,Community onset,690
+2021,Escherichia coli,Hospital-acquired,84
+2021,Staphylococcus aureus,Community onset,377
+2021,Staphylococcus aureus,Hospital-acquired,103
+2021,Klebsiella pneumoniae,Community onset,80
+2021,Klebsiella pneumoniae,Hospital-acquired,28
+2021,Streptococcus pneumoniae,Community onset,64
+2021,Enterococcus faecalis,Community onset,75
+2021,Enterococcus faecalis,Hospital-acquired,31
+2021,Group A Streptococcus,Community onset,45
+2021,Group A Streptococcus,Hospital-acquired,2
+2021,Pseudomonas aeruginosa,Community onset,54
+2021,Pseudomonas aeruginosa,Hospital-acquired,31
+2021,Group B Streptococcus,Community onset,44
+2021,Group B Streptococcus,Hospital-acquired,7
+2021,Enterococcus faecium,Community onset,14
+2021,Enterococcus faecium,Hospital-acquired,21
+2021,Klebsiella oxytoca,Community onset,33
+2021,Klebsiella oxytoca,Hospital-acquired,16
+2021,Group G Streptococcus,Community onset,22
+2021,Group G Streptococcus,Hospital-acquired,2
+2021,Candida albicans,Community onset,10
+2021,Candida albicans,Hospital-acquired,16
+2021,Nakaseomyces glabrata,Community onset,9
+2021,Nakaseomyces glabrata,Hospital-acquired,10
+2021,Group C Streptococcus,Community onset,21
+2021,Group C Streptococcus,Hospital-acquired,1
+2021,Other Candida species,Community onset,3
+2021,Other Candida species,Hospital-acquired,8
+2021,Group D Streptococcus,Community onset,16
+2022,Escherichia coli,Community onset,505
+2022,Escherichia coli,Hospital-acquired,82
+2022,Staphylococcus aureus,Community onset,320
+2022,Staphylococcus aureus,Hospital-acquired,94
+2022,Klebsiella pneumoniae,Community onset,23
+2022,Klebsiella pneumoniae,Hospital-acquired,3
+2022,Streptococcus pneumoniae,Community onset,85
+2022,Enterococcus faecalis,Community onset,69
+2022,Enterococcus faecalis,Hospital-acquired,24
+2022,Group A Streptococcus,Community onset,57
+2022,Group A Streptococcus,Hospital-acquired,2
+2022,Pseudomonas aeruginosa,Community onset,40
+2022,Pseudomonas aeruginosa,Hospital-acquired,25
+2022,Group B Streptococcus,Community onset,45
+2022,Group B Streptococcus,Hospital-acquired,7
+2022,Enterococcus faecium,Community onset,19
+2022,Enterococcus faecium,Hospital-acquired,24
+2022,Klebsiella oxytoca,Community onset,26
+2022,Klebsiella oxytoca,Hospital-acquired,9
+2022,Group G Streptococcus,Community onset,12
+2022,Group G Streptococcus,Hospital-acquired,1
+2022,Candida albicans,Community onset,7
+2022,Candida albicans,Hospital-acquired,19
+2022,Nakaseomyces glabrata,Community onset,10
+2022,Nakaseomyces glabrata,Hospital-acquired,12
+2022,Group C Streptococcus,Community onset,8
+2022,Group C Streptococcus,Hospital-acquired,2
+2022,Other Candida species,Community onset,2
+2022,Other Candida species,Hospital-acquired,14
+2022,Group D Streptococcus,Community onset,8
