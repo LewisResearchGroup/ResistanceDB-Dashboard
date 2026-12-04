@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 /** A tick on a 0-1 axis: x from the left, y from the bottom. */
 export interface Tick {
@@ -11,6 +11,20 @@ export const W = 1000;
 export const H = 300;
 
 export const xAt = (i: number, n: number) => (n <= 1 ? W / 2 : (i / (n - 1)) * W);
+
+/**
+ * Where a hover tooltip goes for a point `frac` (0-1) across the chart: beside
+ * the point, on the side with more room, and never wider than that room, so on
+ * a narrow screen its text wraps instead of running off the side.
+ */
+export function tooltipAt(frac: number, gap = 12): CSSProperties {
+  const right = frac <= 0.5;
+  return {
+    left: `${frac * 100}%`,
+    transform: `translateX(${right ? `${gap}px` : `calc(-100% - ${gap}px)`})`,
+    maxWidth: `calc(${(right ? 1 - frac : frac) * 100}% - ${gap}px)`,
+  };
+}
 
 /** An SVG path through the points, breaking the line wherever a value is null. */
 export function linePath(values: (number | null)[], y: (v: number) => number): string {

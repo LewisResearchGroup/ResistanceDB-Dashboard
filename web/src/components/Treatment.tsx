@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Dataset } from '../types';
 import { fmt, niceMax } from '../lib/format';
-import { ChartFrame, H, W } from './charts';
+import { ChartFrame, H, tooltipAt, W } from './charts';
 
 /**
  * Colours by treatment category, effective in blues, ineffective in orange,
@@ -120,10 +120,7 @@ function DayChart({ d }: { d: DayData }) {
           overlay={(
             <div ref={ref} className="chart-hover" onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
               {hover !== null && (
-                <div className="tooltip num" style={{
-                  left: `${(center(hover) / W) * 100}%`,
-                  transform: `translateX(${hover > n / 2 ? 'calc(-100% - 16px)' : '16px'})`,
-                }}>
+                <div className="tooltip num" style={tooltipAt(center(hover) / W, 16)}>
                   <strong>{dayLabel(d.days[hover])}</strong>
                   {[...d.categories].reverse().map((c) => {
                     const v = d.counts[hover][d.categories.indexOf(c)];

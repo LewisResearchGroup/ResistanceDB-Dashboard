@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { Dataset, Filters } from '../types';
 import { ageCounts, ageSexSeries, density, MAX_AGE, medianAge, type AgeSexSeries } from '../lib/data';
 import { fmt, niceMax } from '../lib/format';
-import { ChartFrame, H, linePath, W, xAt } from './charts';
+import { ChartFrame, H, linePath, tooltipAt, W, xAt } from './charts';
 
 /** Female and male, as in the manuscript's demographic figures (validated pair). */
 const SEX_COLORS: Record<string, string> = { Female: 'var(--female)', Male: 'var(--male)' };
@@ -195,10 +195,7 @@ function IncidencePanel({ data, s }: { data: Dataset; s: AgeSexSeries }) {
               {hover !== null && (
                 <>
                   <div className="hover-line" style={{ left: `${(xAt(hover, n) / W) * 100}%` }} />
-                  <div className="tooltip num" style={{
-                    left: `${(xAt(hover, n) / W) * 100}%`,
-                    transform: `translateX(${hover > n / 2 ? 'calc(-100% - 12px)' : '12px'})`,
-                  }}>
+                  <div className="tooltip num" style={tooltipAt(xAt(hover, n) / W)}>
                     <strong>{y0 + hover}</strong>
                     {sexes.map(({ name, i }) => (
                       <span key={name}>{name}: {Number.isFinite(s.bySex[i][hover]) ? fmt(s.bySex[i][hover]) : 'no value'}</span>

@@ -3,7 +3,7 @@ import type { Dataset, Filters } from '../types';
 import { yearly, type YearStats } from '../lib/data';
 import { niceMax } from '../lib/format';
 import { adjustBH, linearFit, type LinearFit } from '../lib/stats';
-import { ChartFrame, H, W, xAt, yearTicks } from './charts';
+import { ChartFrame, H, tooltipAt, W, xAt, yearTicks } from './charts';
 
 /** The six species with their own mortality panel in the manuscript, used when none are selected. */
 const DEFAULT_SPECIES = ['Escherichia coli', 'Staphylococcus aureus', 'Klebsiella pneumoniae',
@@ -128,10 +128,7 @@ function MortalityPanel({ title, s, p, adjusted = false, max, height }: {
               {hover !== null && (
                 <>
                   <div className="hover-line" style={{ left: `${(xAt(hover, n) / W) * 100}%` }} />
-                  <div className="tooltip num" style={{
-                    left: `${(xAt(hover, n) / W) * 100}%`,
-                    transform: `translateX(${hover > n / 2 ? 'calc(-100% - 12px)' : '12px'})`,
-                  }}>
+                  <div className="tooltip num" style={tooltipAt(xAt(hover, n) / W)}>
                     <strong>{s.years[hover]}</strong>
                     {Number.isFinite(s.pct[hover])
                       ? <span>{s.pct[hover].toFixed(1)}% ({s.deaths[hover]} of {s.known[hover].toLocaleString('en-CA')})</span>
