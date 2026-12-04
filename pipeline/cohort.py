@@ -76,6 +76,10 @@ def build_cohort(df):
 
     df = df.sort_values("COLLECT_DTM").drop_duplicates([C.PATIENT_COL, "PATHOGEN", "YEAR"])
     flow["final"] = len(df)
+    # Counted here, before aggregate.prepare keeps only the study years: on the
+    # APL cohort this is 22,684, three more than the 22,681 patients with an
+    # infection in 2006-2022, because three patients' only qualifying infection
+    # was in 2005. Kept as is (decided 2026-12-04); see README "What is published".
     flow["patients"] = int(df[C.PATIENT_COL].nunique())
 
     logging.info("cohort: %s", ", ".join(f"{k} {v:,}" for k, v in flow.items()))

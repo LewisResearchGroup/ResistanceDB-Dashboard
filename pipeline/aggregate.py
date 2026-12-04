@@ -40,17 +40,20 @@ readable labels instead of indices, for checking the numbers by hand.
 """
 
 import argparse
+import csv
 import datetime
 import json
 import logging
+import shutil
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from . import constants as C
+from . import release
 from .cohort import build_cohort
-from .resistance import drug_files, read_table as read_mic_table, summarize as summarize_mic
+from .resistance import drug_files, read_table as read_mic_table, read_zone_table, summarize as summarize_mic
 
 
 def age_band_index(age):
@@ -186,7 +189,7 @@ def read_treatment(by_day_path=None, h72_path=None):
 
 
 def build(df, population=None, year_min=C.YEARS[0], year_max=C.YEARS[1], age_standardized=None,
-          age_sex_incidence=None, treatment=None, mic=None):
+          age_sex_incidence=None, treatment=None, mic=None, zones=None):
     """Build the JSON-serialisable summary for the website."""
     cohort, flow = build_cohort(df)
     coded, raw = prepare(cohort, year_min, year_max)
@@ -252,7 +255,7 @@ def build(df, population=None, year_min=C.YEARS[0], year_max=C.YEARS[1], age_sta
         "population": {str(y): round(float(pop_by_year[y])) for y in years if y in pop_by_year.index},
         "cube": cube[["year", "org", "onset", "sex", "age", "n", "d30", "k30"]].astype(int).values.tolist(),
         "season": season[["year", "month", "org", "n"]].astype(int).values.tolist(),
-        "resistance": summarize_mic(mic) if mic is not None else None,
+        "resistance": summarize_mic(mic, zones) if mic is not None else None,
         "treatment": treatment,
         "ages": ages[["org", "sex", "years", "n"]].astype(int).values.tolist(),
         "ageSexIncidence": agesex,
@@ -328,10 +331,15 @@ def main(argv=None):
                         help="treatment in the first 72 hours by pathogen group (manuscript Figure 6B)")
     parser.add_argument("--mic", type=Path, default=Path("data/mic-isolates.csv"),
                         help="organism-free MIC table, one row per isolate (pipeline/resistance.py)")
+    parser.add_argument("--zones", type=Path, default=Path("data/zone-isolates.csv"),
+                        help="Kirby-Bauer zone diameters, one row per isolate (pipeline/resistance.py)")
     parser.add_argument("--year-min", type=int, default=C.YEARS[0])
     parser.add_argument("--year-max", type=int, default=C.YEARS[1])
     parser.add_argument("--export-dir", type=Path, default=None,
                         help="also write each table as CSV and Parquet here")
+    parser.add_argument("--release", action="store_true",
+                        help="keep only what is published (pipeline/release.py), and write the "
+                             "released tables as CSV in tables/ next to --out for review")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -356,11 +364,16 @@ def main(argv=None):
         mic = read_mic_table(args.mic)
     else:
         logging.warning("%s not found; the Resistance tab will be empty", args.mic)
+    zones = read_zone_table(args.zones) if args.zones.exists() else None
+    if zones is None:
+        logging.info("%s not found; no zone diameters", args.zones)
     summary = build(
         pd.read_parquet(args.data), pd.read_parquet(args.population) if args.population.exists() else None,
         year_min=args.year_min, year_max=args.year_max, age_standardized=age_std,
-        age_sex_incidence=agesex, treatment=treatment, mic=mic,
+        age_sex_incidence=agesex, treatment=treatment, mic=mic, zones=zones,
     )
+    if args.release:
+        summary = release.release(summary)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(summary, separators=(",", ":")))
     logging.info(
@@ -371,8 +384,18 @@ def main(argv=None):
     # Each drug's download: isolate_id and that drug's MIC, one file per drug.
     if mic is not None:
         resistance_files = args.out.parent / "mic"
-        drug_files(mic, resistance_files)
+        if args.release:  # no file left over from an earlier release
+            shutil.rmtree(resistance_files, ignore_errors=True)
+        drug_files(mic, resistance_files, zones)
         logging.info("wrote one MIC download per drug to %s", resistance_files)
+    if args.release:
+        review = args.out.parent / "tables"
+        shutil.rmtree(review, ignore_errors=True)
+        review.mkdir()
+        for name, rows in release.tables(summary).items():
+            with open(review / f"{name}.csv", "w", newline="") as f:
+                csv.writer(f).writerows(rows)
+        logging.info("wrote the released tables, readable, to %s", review)
     if args.export_dir:
         args.export_dir.mkdir(parents=True, exist_ok=True)
         for name, df in export_tables(summary).items():

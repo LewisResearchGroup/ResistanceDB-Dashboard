@@ -171,6 +171,11 @@ def test_mic_summary_matches_table(mic, summary):
 
 def test_mic_order():
     assert sorted([">4", "2", "<=0.5", "4", "1"], key=resistance.mic_key) == ["<=0.5", "1", "2", "4", ">4"]
+    # Same value, different qualifier: one order whatever the input order.
+    labels = [">16", ">=16", "16", "<=16", "<16", "=16"]
+    want = ["<16", "<=16", "16", "=16", ">=16", ">16"]
+    assert sorted(labels, key=resistance.mic_key) == want
+    assert sorted(reversed(labels), key=resistance.mic_key) == want
 
 
 def test_mic_ids_must_be_unique(mic):
@@ -184,6 +189,38 @@ def test_drug_files_hold_id_and_mic(mic, summary, tmp_path):
     resistance.drug_files(mic, tmp_path)
     d = next(d for d in summary["resistance"]["drugs"] if d["name"] == "Ceftriaxone")
     f = pd.read_csv(tmp_path / d["file"].removeprefix("mic/"), dtype=str)
-    assert list(f.columns) == [resistance.ID, "Ceftriaxone"]
-    assert len(f) == d["tested"] and f[resistance.ID].is_unique
+    assert list(f.columns) == resistance.DOWNLOAD_COLUMNS
+    assert len(f) == d["tested"] and f[resistance.ID].is_unique and f.zone_mm.isna().all()
     assert len(list(tmp_path.glob("*.csv"))) == len(summary["resistance"]["drugs"])
+
+
+def zone_table(tmp_path, rows):
+    fn = tmp_path / "zones.csv"
+    pd.DataFrame(rows).to_csv(fn, index=False)
+    return resistance.read_zone_table(fn)
+
+
+def test_zones_join_the_mic_downloads_and_summaries(tmp_path):
+    mic = resistance.clean(pd.DataFrame({resistance.ID: ["I1", "I2"], "Cefazolin": ["<=4", "16"]}))
+    zones = zone_table(tmp_path, {resistance.ID: ["I2", "I3"], "Cefazolin": [6, 24], "Fosfomycin": [20, None]})
+    summary = resistance.summarize(mic, zones)
+    cfz = next(d for d in summary["drugs"] if d["name"] == "Cefazolin")
+    assert cfz["tested"] == 2 and cfz["zoneTested"] == 2 and cfz["zoneDist"] == [[6, 1], [24, 1]]
+    # A drug with zones only is listed, with no MICs.
+    fof = next(d for d in summary["drugs"] if d["name"] == "Fosfomycin")
+    assert fof["tested"] == 0 and fof["dist"] == [] and fof["zoneDist"] == [[20, 1]]
+    assert summary["zoneIsolates"] == 2
+    out = tmp_path / "mic"
+    resistance.drug_files(mic, out, zones)
+    f = pd.read_csv(out / "cefazolin.csv", dtype=str).fillna("")
+    assert f.values.tolist() == [["I1", "<=4", ""], ["I2", "16", "6"], ["I3", "", "24"]]
+    assert pd.read_csv(out / "fosfomycin.csv", dtype=str).fillna("").values.tolist() == [["I2", "", "20"]]
+
+
+def test_zone_table_refuses_what_is_not_a_diameter(tmp_path):
+    with pytest.raises(ValueError, match="whole mm"):
+        zone_table(tmp_path, {resistance.ID: ["I1"], "Cefazolin": ["S"]})
+    with pytest.raises(ValueError, match="whole mm"):
+        zone_table(tmp_path, {resistance.ID: ["I1"], "Cefazolin": [3]})
+    with pytest.raises(ValueError, match="only hold"):
+        zone_table(tmp_path, {resistance.ID: ["I1"], "Cefazolin": [20], "organism": ["E. coli"]})

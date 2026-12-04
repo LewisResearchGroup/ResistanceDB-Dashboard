@@ -1,6 +1,8 @@
-# Build the dashboard from synthetic data and publish it on GitHub Pages.
-# The data are generated here by `make mock-data`; no real data are in the
-# repository (data/ and web/public/data/ are git-ignored), so none can be published.
+# Build the dashboard from the committed data release and publish it on GitHub Pages.
+# The site's data are release/ (built locally by `make release-apl`; see
+# pipeline/release.py for what is in it). Only resistancedb.json and the MIC
+# downloads are published, and only after a check that the release holds
+# nothing outside what was approved. Row-level data (data/) are git-ignored.
 name: Deploy to GitHub Pages
 
 on:
@@ -32,10 +34,10 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: make install
       - run: uv run pytest -q
-      - run: make demo
-      - name: Check the summary is synthetic
-        run: |
-          python3 -c "import json,sys; d=json.load(open('web/public/data/resistancedb.json')); sys.exit(0 if d['meta']['synthetic'] and d['resistance']['synthetic'] else 'summary is not synthetic')"
+      # Checks the release holds only released data, then puts the summary and
+      # the downloads in the site (release/tables/ is for review, not published).
+      - name: Use the release
+        run: make use-release
       - run: cd web && npx vitest run && npm run build
       # The layout at 27 phone, tablet and laptop sizes, in Chrome's and Safari's
       # engines (tests/screens.py): anything running off the screen stops the deploy.

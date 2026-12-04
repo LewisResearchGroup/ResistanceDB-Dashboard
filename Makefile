@@ -1,4 +1,4 @@
-.PHONY: install mock-data mic-apl cohort-apl aggregate-apl aggregate demo dev build preview test screens screens-install check-node
+.PHONY: install mock-data mic-apl cohort-apl aggregate-apl release-apl use-release aggregate demo dev build preview test screens screens-install check-node
 
 DATA ?= data/APL-dashboard-data.parquet
 POPULATION ?= data/population.parquet
@@ -9,6 +9,7 @@ TREAT_72H ?= data/treatment-72h.csv
 MIC ?= data/mic-isolates.csv
 # Real data, kept apart from the mock files above so `make aggregate` stays synthetic.
 APL_MIC ?= data/apl-mic-isolates.csv
+APL_ZONES ?= data/apl-zone-isolates.csv
 APL_COHORT ?= data/apl-cohort.parquet
 SUMMARY ?= web/public/data/resistancedb.json
 EXPORT ?= data/export
@@ -28,7 +29,7 @@ mock-data:
 # The MIC table from the APL genomics AST export (organism used to select
 # isolates, then dropped). Usage: make mic-apl APL=/path/to/deidentified
 mic-apl:
-	uv run python -m pipeline.apl_mic --ast $(APL)/ast_results.parquet --isolates $(APL)/isolates.parquet --out $(APL_MIC)
+	uv run python -m pipeline.apl_mic --ast $(APL)/ast_results.parquet --isolates $(APL)/isolates.parquet --out $(APL_MIC) --zones-out $(APL_ZONES)
 
 # The minimum cohort extract for the Overview from the APL/AHS outcomes table.
 # Usage: make cohort-apl OUTCOMES=/path/to/..._Outcomes_and_SeverityScores.csv
@@ -39,6 +40,26 @@ cohort-apl:
 # No real population file yet, so the mock one is not mixed in.
 aggregate-apl:
 	$(MAKE) aggregate DATA=$(APL_COHORT) MIC=$(APL_MIC) POPULATION=data/apl-population.parquet
+
+# The public release of the real data: release/resistancedb.json and
+# release/mic/, committed and published by the deploy, with only what
+# pipeline/release.py lets through. The same tables, readable, go in
+# release/tables/ to check before committing. Inputs not in the release are
+# not read at all ("none"), so nothing from the mock files can slip in.
+RELEASE ?= release
+release-apl:
+	uv run python -m pipeline.aggregate --release --data $(APL_COHORT) --mic $(APL_MIC) --zones $(APL_ZONES) \
+		--population none --age-standardized none --age-sex-incidence none \
+		--treatment-by-day none --treatment-72h none --out $(RELEASE)/resistancedb.json
+
+# Put the release in the site's data folder, as the deploy does: the summary and
+# the downloads only (release/tables/ is for review). Then make dev or make build
+# shows exactly what goes live.
+use-release:
+	uv run python -m pipeline.release $(RELEASE)
+	rm -rf web/public/data
+	mkdir -p web/public/data
+	cp -r $(RELEASE)/resistancedb.json $(RELEASE)/mic web/public/data/
 
 # Row-level parquet -> the summary JSON the website reads, plus the same
 # tables as CSV and Parquet in $(EXPORT) for checking.
