@@ -2,10 +2,12 @@
 
 Opens both tabs (and the phone menu, where it shows) at 27 phone, tablet and
 laptop sizes, then at every width from 280 to 1600px in 20px steps, so sizes
-not on the list (a Surface Pro at 960px, say) are covered too. Fails if
+not on the list (a Surface Pro at 960px, say) are covered too, then every
+drug's MIC and zone diameter charts at the narrowest phone widths, hovering
+each bar and the Overview chart at the narrowest. Fails if
 anything runs off the side of the screen, text is cut off or runs into other
 text or a picture, or the MIC chart ends up below the drug table.
-It checks the layout, not the content: run it on the synthetic build.
+It checks the layout, not the content: the deploy runs it on the release build.
 
     make screens                              # builds, serves and checks, in Chrome's engine
     make screens BROWSERS="chromium webkit"   # also Safari's engine, as on iPhones
@@ -61,6 +63,9 @@ DEVICES = [
 PAGES = [("overview", ""), ("resistance", "?tab=resistance")]
 # Every width in between, so no size falls through the gaps in the list.
 SWEEP = range(280, 1601, 20)
+# Every drug's charts (MIC and zone diameter) and the chart tooltips at the
+# narrowest phone widths, where labels and tooltips run out of room first.
+DRUG_WIDTHS = (280, 320, 393)
 
 # Runs in the page; returns what is wrong with the layout as it stands.
 CHECK = """() => {
@@ -166,10 +171,75 @@ def check(url: str, browsers: list[str], shots: Path | None) -> int:
                     sweep_failed += bool(problems)
             print(f"  {'FAIL' if sweep_failed else 'ok  '} every width {SWEEP.start}-{SWEEP.stop - 1}px, both tabs")
             failed += sweep_failed
+            failed += check_drugs(page)
             page.close()
             browser.close()
     print(f"{failed} problem view(s)" if failed else "All views fit.")
     return 1 if failed else 0
+
+
+# Runs in the page while a chart is hovered: is its tooltip on the screen?
+TOOLTIP = """() => {
+  const vw = document.documentElement.clientWidth;
+  const problems = [];
+  for (const t of document.querySelectorAll('.tooltip')) {
+    const r = t.getBoundingClientRect();
+    if (r.left < -1 || r.right > vw + 1) problems.push(`tooltip off screen (${Math.round(r.left)} to ${Math.round(r.right)}): "${t.textContent.slice(0, 40)}"`);
+  }
+  if (document.documentElement.scrollWidth > vw + 1) problems.push('the tooltip makes the page scroll sideways');
+  return problems;
+}"""
+
+
+def hover_problems(page, targets) -> list[str]:
+    """Hover each target (a locator, or an x fraction across the Overview chart) and check the tooltip."""
+    found = []
+    for target in targets:
+        if isinstance(target, float):
+            box = page.locator(".chart-hover").first.bounding_box()
+            page.mouse.move(box["x"] + target * box["width"], box["y"] + box["height"] / 2)
+        else:
+            target.hover()
+        found += [p for p in page.evaluate(TOOLTIP) if p not in found]
+    page.mouse.move(0, 0)
+    return found
+
+
+def check_drugs(page) -> int:
+    """Every drug's charts (MIC and zone diameter), each bar's tooltip, and the
+    Overview chart's tooltips, at the narrowest widths."""
+    failed = 0
+    for w in DRUG_WIDTHS:
+        page.set_viewport_size({"width": w, "height": 900})
+        page.goto(page.url.split("?")[0], wait_until="networkidle")
+        hover = w == DRUG_WIDTHS[0]  # tooltips: the narrowest width is the hardest
+        problems = hover_problems(page, [i / 20 for i in range(21)]) if hover else []
+        if problems:
+            print(f"  FAIL {'width ' + str(w):22} overview chart tooltips")
+            for problem in problems[:8]:
+                print(f"         {problem}")
+        failed += bool(problems)
+        page.goto(page.url.split("?")[0] + "?tab=resistance", wait_until="networkidle")
+        drugs = page.locator("tr.mic-row button.mic-drug")
+        for i in range(drugs.count()):
+            drugs.nth(i).click()
+            switch = page.locator(".segmented button")
+            for k in range(max(switch.count(), 1)):
+                if switch.count():
+                    switch.nth(k).click()
+                page.wait_for_timeout(50)
+                problems = page.evaluate(CHECK)
+                slots = page.locator(".mic-slot")
+                problems += hover_problems(page, [slots.nth(j) for j in range(slots.count())]) if hover else []
+                if problems:
+                    view = switch.nth(k).inner_text() if switch.count() else "chart"
+                    print(f"  FAIL {'width ' + str(w):22} {drugs.nth(i).inner_text()} {view}")
+                    for problem in problems[:8]:
+                        print(f"         {problem}")
+                failed += bool(problems)
+    print(f"  {'FAIL' if failed else 'ok  '} every drug's charts at {', '.join(map(str, DRUG_WIDTHS))}px, "
+          f"tooltips at {DRUG_WIDTHS[0]}px")
+    return failed
 
 
 @contextlib.contextmanager
