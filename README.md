@@ -11,8 +11,12 @@ which stays as the baseline until this version covers everything.
 ## How it works
 
 ```
-data/*.parquet  ──►  pipeline/cohort.py  ──►  pipeline/aggregate.py  ──►  web/public/data/resistancedb.json  ──►  static site (web/)
- row-level            manuscript methods      Python, runs offline        summary counts only            React, no server code
+data/ (row-level, git-ignored)
+  ──►  pipeline/cohort.py      manuscript methods
+  ──►  pipeline/aggregate.py   summary counts, MIC and zone distributions
+  ──►  pipeline/release.py     keeps only what is approved for publication
+  ──►  release/                committed: resistancedb.json + one download per drug
+  ──►  web/ (React, static)    published on GitHub Pages
 ```
 
 - **The cohort follows the manuscript.** `pipeline/cohort.py` applies the
@@ -31,10 +35,16 @@ data/*.parquet  ──►  pipeline/cohort.py  ──►  pipeline/aggregate.py 
 - **MICs are a separate table.** One row per isolate: its de-identified
   `isolate_id` and one MIC column per drug, nothing else (no organism,
   interpretation, patient or date; `pipeline/resistance.py` refuses any other
-  column). The website gets each drug's MIC distribution, and the Resistance
-  tab offers the selected drug's MICs with `isolate_id` as a download.
+  column). Kirby-Bauer zone diameters (mm) come in a second table of the same
+  shape. The website gets each drug's MIC and zone distributions, and the
+  Resistance tab offers the selected drug's results (`isolate_id`, `mic`,
+  `zone_mm`) as a download.
   `isolate_id` is the key of the de-identified export, so whoever holds that
   export can link the MICs back to the organism.
+- **Only an approved release is published.** The real data's summary is cut
+  down to what the visible tabs need (`pipeline/release.py`) and committed in
+  `release/`; every other field stays in the file with no value. See
+  [What is published](#what-is-published).
 - **Hosting is static files.** `make build` produces `web/dist/`, which any web
   server can host. See [deploy/nginx.conf](deploy/nginx.conf) for nginx with
   HTTPS and a password.
@@ -59,11 +69,34 @@ make dev       # http://localhost:5173
 ```
 
 Synthetic data are labelled with a short note in the page header (from
-`meta.synthetic` and `resistance.synthetic` in the summary).
+`meta.synthetic` and `resistance.synthetic` in the summary); the published
+site uses the real release, so the note does not show there. To run the site
+locally on exactly what is published instead:
+
+```bash
+make use-release   # checks release/ and copies it into web/public/data/
+make dev
+```
 
 ## Using the real cohort
 
-Put the three files in `data/` (git-ignored):
+The real data come from two sources, both outside this repository:
+
+- the APL/AHS outcomes table, for the Overview:
+  `make cohort-apl OUTCOMES=/path/to/..._Outcomes_and_SeverityScores.csv`
+  writes `data/apl-cohort.parquet` (`pipeline/apl_cohort.py`);
+- the de-identified APL genomics export (`ast_results`, `isolates`), for the
+  Resistance tab: `make mic-apl APL=/path/to/deidentified` writes
+  `data/apl-mic-isolates.csv` and `data/apl-zone-isolates.csv`
+  (`pipeline/apl_mic.py`). Use the `deidentified/` folder only: its
+  `isolate_id` codes are the ones published.
+
+Then `make release-apl` builds `release/` from them (see
+[Deploying](#deploying)), and `make aggregate-apl` builds a full local summary
+(everything, not only the release) in `web/public/data/` for checking.
+
+The generic file names the pipeline reads (for any other source) are, in
+`data/` (git-ignored):
 
 - `data/APL-dashboard-data.parquet`: deidentified isolates, one row per
   isolate, with the columns in [docs/data-requirements.md](docs/data-requirements.md)
@@ -72,16 +105,15 @@ Put the three files in `data/` (git-ignored):
 - `data/mic-isolates.csv`: the MIC table, `isolate_id` plus one MIC column
   per drug and no other column; `make mic-apl APL=/path/to/deidentified` builds it from the
   APL genomics AST export
+- `data/zone-isolates.csv` (optional): Kirby-Bauer zone diameters, the same
+  shape with whole millimetres; `make mic-apl` writes it next to the MIC table
 
-The real tables live next to the mock ones under their own names
-(`data/apl-cohort.parquet` from `make cohort-apl`, `data/apl-mic-isolates.csv`
-from `make mic-apl`); `make aggregate-apl` builds the summary from them, and
-`make aggregate` from the mock files.
-
-Then:
+The APL tables above live next to these under their own names, so the two
+never mix: `make aggregate` builds the summary from the generic (mock) files,
+`make aggregate-apl` and `make release-apl` from the APL ones.
 
 ```bash
-make aggregate   # writes web/public/data/resistancedb.json
+make aggregate   # writes web/public/data/resistancedb.json from the generic files
 make build       # writes web/dist/
 ```
 
@@ -93,12 +125,27 @@ the pipeline uses them when they are present. Drug columns in it are ignored.
 ## Deploying
 
 The site is live at https://dashboard.resistancedb.org/, served by GitHub
-Pages. Every push to `main` runs `.github/workflows/pages.yml`, which generates
-the synthetic data (`make demo`), runs the tests, checks the layout at 27
-phone, tablet and laptop sizes in Chrome's and Safari's engines (`make screens`)
-and publishes `web/dist/`. The workflow stops if the summary is not synthetic or
-anything runs off the screen. No real data are in the
-repository, so none can be published this way.
+Pages. The site's data are the committed release in `release/`: the summary
+(`resistancedb.json`) and one download per drug (`mic/`: `isolate_id`, `mic`,
+`zone_mm`), with readable
+copies of the same tables in `release/tables/` for review.
+[pipeline/release.py](pipeline/release.py) decides what is in it; everything
+else keeps its place in the summary with no value (`null`), to be filled in by
+later releases. To make a new release from the real data in `data/`:
+
+```bash
+make release-apl                  # rewrites release/
+uv run python -m pipeline.release # checks it holds only released data
+```
+
+then review `release/tables/` (and the site, with `make use-release` and
+`make dev`) and commit. Every push to `main` runs
+`.github/workflows/pages.yml`, which runs the tests and that check
+(`make use-release`), puts the summary and the downloads into the site,
+checks the layout at 27 phone, tablet
+and laptop sizes and every width in between in Chrome's and Safari's engines
+(`make screens`), and publishes `web/dist/`. Any failure stops the deploy.
+Row-level data (`data/`) are git-ignored and never published.
 
 The domain is a CNAME record for `dashboard` in the resistancedb.org DNS
 (Squarespace) pointing to `lewisresearchgroup.github.io`; the organization has
@@ -113,19 +160,47 @@ instead, see [docs/embedding.md](docs/embedding.md).
 [deploy/nginx.conf](deploy/nginx.conf) is an example for serving a build from
 your own server instead (basic auth + HTTPS).
 
-## Disclosure control: decide before using real data
+## What is published
 
-The summary still contains small counts. With all filters applied, a cell can
-represent one or two patients. Before the real data goes on a server, agree
-with the data steward on:
+Decided on 2026-12-03, for the first real-data release. Public, in git and on
+the site, as is (no small-cell suppression):
 
-- whether a minimum cell size is needed (and how filtered totals should behave
-  when cells are suppressed);
-- whether the age bands and monthly table are coarse enough.
+| Table | Contents |
+| --- | --- |
+| Infections | counts by year, organism and onset (cells can be 1) |
+| Labels and totals | years, the 16 organisms and their Gram groups, onsets, patients |
+| MIC summary and distribution | per drug: isolates with an MIC, and isolates at each MIC |
+| Zone summary and distribution | per drug: isolates with a Kirby-Bauer zone, and isolates at each diameter (mm) |
+| Downloads (`release/mic/*.csv`) | per drug, one row per isolate: `isolate_id`, `mic`, `zone_mm` |
 
-Each drug's MICs can be downloaded one row per isolate with its de-identified
-`isolate_id`, which links back to the export; confirm that with the data
-steward too.
+Everything else in the summary is `null` (or an empty list for a whole table):
+sex, age band and 30-day outcome in the infections table, the cohort steps
+other than `patients`, and the population, season, age, treatment and
+incidence tables.
+
+The patient count (22,684) is taken from the cohort before it is limited to
+2006-2022 (`pipeline/cohort.py`), so it includes three patients whose only
+qualifying infection was in 2005: counted from the 25,011 infections shown,
+it is 22,681. Kept as is on 2026-12-04; to make it match, count patients after
+`prepare` in `pipeline/aggregate.py`.
+
+Notes on the isolate-level downloads:
+
+- `isolate_id` is the code of the de-identified APL export (`I` and six
+  digits), not the lab's accession; the codes are in no particular order
+  (they do not follow the accessions). The crosswalk to accessions stays
+  private.
+- The same `isolate_id` is in every drug's file, so the files join back into
+  one table per isolate, and whoever holds the de-identified export can link
+  an isolate to its organism and genome. This is accepted: MICs and zones are
+  meant to be public at the isolate level.
+
+To publish more later (for example sex, age or 30-day mortality), get it
+approved, then: supply it in the extract, add it to `RELEASED_CUBE`,
+`RELEASED_COHORT` or the label and table lists in `pipeline/release.py`, add
+it to `tables()` there so it shows in `release/tables/` for review, show the
+tab that uses it (`VISIBLE_TABS`), and run `make release-apl`. The release
+check refuses anything not listed, so nothing is published by accident.
 
 ## Development
 
@@ -144,7 +219,12 @@ so older iPhones open the site too.
 | Path | Contents |
 | --- | --- |
 | `pipeline/aggregate.py` | parquet → summary JSON |
+| `pipeline/release.py` | what is published, and the check the deploy runs |
+| `pipeline/resistance.py` | MIC and zone tables: rules, summaries, downloads |
+| `pipeline/apl_mic.py`, `apl_cohort.py` | the real data from the APL exports |
 | `pipeline/mock_data.py` | synthetic cohort generator |
+| `release/` | the published data (committed) |
+| `tests/screens.py` | layout check at every screen width (`make screens`) |
 | `pipeline/constants.py` | organisms, drugs, abbreviations, age bands, thresholds |
 | `web/src/lib/data.ts` | filtering and aggregation in the browser |
 | `web/src/components/` | page sections and charts |
@@ -160,13 +240,34 @@ Treatment. They are still built and tested; to show one again, add it to
 Built: Overview (key figures and the incidence trend by acquisition, filtered
 by period and onset), Organisms (age-standardized incidence per pathogen, as
 in manuscript Figure 2), Demographics (age at infection, age by sex, and
-incidence by age and sex, as in manuscript Figure 3), Resistance (MIC range and
-distribution per drug from the organism-free MIC table, with the selected
-drug's MICs as a download), Mortality
+incidence by age and sex, as in manuscript Figure 3), Resistance (per drug,
+isolates with an MIC and with a Kirby-Bauer zone diameter, the MIC or zone
+distribution of the selected drug, rare values grouped for reading, and its
+isolate-level results as a download), Mortality
 (30-day mortality by year with trend lines, as in manuscript Figure 6C) and
 Treatment (treatment by day and in the first 72 hours, as in manuscript
 Figure 6A-B). Each tab shows only the filters it uses; filters are kept in the
 URL so views can be shared as links.
 
-Next: day-to-day treatment flows (Figure 6A), dark mode, and the
-disclosure-control decisions above.
+Open questions about the real data (first release):
+
+- 2022 may be a partial year; the Overview's "rose ... to 2022" would then
+  understate the trend.
+- The Overview counts 25,011 infections; the cohort total is 25,014 (3 are
+  dropped for a missing month or falling outside 2006-2022).
+- The MIC and zone isolates (22,396 and 11,121) come from the APL export,
+  which has no patient or date: they are index, non-companion isolates of the
+  study pathogens, but not limited to 2006-2022 or to one per patient and
+  year, so they do not match the Overview's cohort exactly.
+- Some drugs have very few isolates (a handful of MICs or zones); they are
+  shown as they are.
+- Trimethoprim-sulfamethoxazole MICs mix two scales (combined and
+  trimethoprim-only concentrations) as reported.
+- Each drug's download is still in `mic/` and named `mic-<drug>.csv`, though
+  it now holds zone diameters too.
+
+Next: the hidden tabs once their data are approved (see
+[What is published](#what-is-published)), day-to-day treatment flows
+(Figure 6A), and dark mode. Maintenance: GitHub warns that the workflow's
+actions (checkout, setup-node, setup-uv, upload/deploy-pages) run on Node 20,
+which it is retiring; move them to their next major versions when available.
