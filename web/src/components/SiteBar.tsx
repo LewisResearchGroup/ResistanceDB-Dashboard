@@ -29,9 +29,12 @@ export function SiteBar() {
           {links}
           {request}
         </nav>
-        {/* Phones: the same links in a menu. */}
+        {/* Phones: the same links in a menu, behind three bars that turn into
+            an X when it is open, as on www.resistancedb.org. */}
         <details className="site-menu">
-          <summary>Menu</summary>
+          <summary aria-label="Menu">
+            <span className="burger" aria-hidden="true"><span /><span /><span /></span>
+          </summary>
           <div className="site-menu-panel">
             {links}
             {request}

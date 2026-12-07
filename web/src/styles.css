@@ -62,8 +62,18 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 .site-button { margin-left: 4px; padding: 23px 31px; border: 1px solid var(--site-accent); border-radius: 14px; color: var(--site-accent); text-decoration: none; font-size: 18px; line-height: 1; }
 .site-button:hover { background: hsl(200 40% 94%); }
 .site-menu { display: none; position: relative; }
-.site-menu summary { list-style: none; cursor: pointer; font-family: Anton, var(--sans); font-size: 20px; padding: 8px 4px; }
+.site-menu summary { list-style: none; cursor: pointer; display: block; padding: 1px 6px; }
 .site-menu summary::-webkit-details-marker { display: none; }
+/* The www.resistancedb.org menu icon, with its sizes and transforms: three 2px
+   bars in a 35px box; open, the middle one goes and the others turn into an X. */
+.burger { position: relative; display: block; width: 35px; height: 35px; }
+.burger > span { position: absolute; left: 0; top: 50%; width: 100%; height: 2px; margin-top: -1px; background: #000;
+  transition: transform 0.25s cubic-bezier(0.2, 0.6, 0.3, 1), width 0.25s cubic-bezier(0.2, 0.6, 0.3, 1); }
+.burger > span:nth-child(1) { transform: translateY(-9.5px); }
+.burger > span:nth-child(3) { transform: translateY(9.5px); }
+.site-menu[open] .burger > span:nth-child(1) { width: 28px; transform: translateX(3.5px) rotate(-135deg); }
+.site-menu[open] .burger > span:nth-child(2) { transform: scale(0); }
+.site-menu[open] .burger > span:nth-child(3) { width: 28px; transform: translateX(3.5px) rotate(135deg); }
 .site-menu-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: grid; gap: 14px; padding: 18px 20px; background: #fff; border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.18); min-width: 220px; }
 .site-menu-panel .site-button { margin: 4px 0 0; padding: 14px 20px; text-align: center; }
 /* Embedded in a page of the main site, which has this menu already. */
