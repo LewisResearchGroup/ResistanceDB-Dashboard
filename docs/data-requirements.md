@@ -84,8 +84,10 @@ table has nothing left to apply them with.
 
 From the APL genomics export (`ast_results` and `isolates`), `make mic-apl
 APL=/path/to/deidentified` builds this table (`pipeline/apl_mic.py`): index,
-non-companion isolates of the 16 study pathogens (the organism is used for
-that selection only), drugs in `constants.DRUGS` after renaming variants,
+non-companion isolates (the organism is not read: the export is the
+bloodstream genomics collection, already almost entirely the 16 study
+pathogens, and its PathNet Classic rows, 2006-2009, have no `ORG_LONG_NAME`),
+drugs in `constants.DRUGS` after renaming variants,
 screens and flags dropped, the `V` prefix of PathNet Classic results removed,
 the higher MIC kept where an isolate has two. The one-per-patient-and-year
 step is not applied: the export has no patient or date.

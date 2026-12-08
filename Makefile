@@ -26,8 +26,8 @@ install: check-node
 mock-data:
 	uv run python -m pipeline.mock_data --out-dir data
 
-# The MIC table from the APL genomics AST export (organism used to select
-# isolates, then dropped). Usage: make mic-apl APL=/path/to/deidentified
+# The MIC and zone tables from the APL genomics AST export (index,
+# non-companion isolates; the organism is not read). Usage: make mic-apl APL=/path/to/deidentified
 mic-apl:
 	uv run python -m pipeline.apl_mic --ast $(APL)/ast_results.parquet --isolates $(APL)/isolates.parquet --out $(APL_MIC) --zones-out $(APL_ZONES)
 

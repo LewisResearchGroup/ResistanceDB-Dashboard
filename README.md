@@ -255,10 +255,67 @@ Open questions about the real data (first release):
   understate the trend.
 - The Overview counts 25,011 infections; the cohort total is 25,014 (3 are
   dropped for a missing month or falling outside 2006-2022).
-- The MIC and zone isolates (22,396 and 11,121) come from the APL export,
-  which has no patient or date: they are index, non-companion isolates of the
-  study pathogens, but not limited to 2006-2022 or to one per patient and
-  year, so they do not match the Overview's cohort exactly.
+- The MIC and zone isolates (26,890 and 11,763) come from the APL export,
+  which has no patient or date: they are the index, non-companion isolates of
+  the bloodstream genomics collection, 2006-2022. The organism is not used to
+  select them: the collection is almost entirely the 16 study pathogens (about
+  100 others, mostly S. lugdunensis, are included), and the PathNet Classic
+  rows (2006 to late 2009) have no `ORG_LONG_NAME`, so selecting on it had
+  left out those years (4,430 isolates, until 2026-12-07). They are not one
+  per patient and year, so they do not match the Overview's cohort exactly.
+- PathNet Classic (2006-2009) filed the Vitek ceftriaxone MIC as "CEFTRIAXONE
+  SCREEN" (full dilution series, `<=1` to `>=64`) and left the plain
+  Ceftriaxone line as `CODE N/A`; it is mapped to Ceftriaxone, which until
+  2026-12-07 had almost no MICs for 2006-2009 (about 2,050 recovered).
+- The APL source file `QC_genomics_NOT_PASS.csv` had every PathNet Classic
+  test row shifted three columns. Its `_revised` copy (2026-12-07) moves them
+  back without changing any value, and the de-identified export was rebuilt
+  from it (same `isolate_id`s, same crosswalk). While the organism filter kept
+  PathNet Classic out, only one isolate depended on it; now 362 published
+  isolates do (4,899 MICs and 97 zones that the shifted rows had lost).
+- PathNet Classic (2006-2009) reports some gradient-strip MICs rounded
+  (0.02, 0.09 where Millennium has 0.023, 0.094), so a few drugs show both as
+  separate values; its missing leading zeros (`<=.5`) are added. Its zone
+  diameters carry a `K` (or `V`) prefix (`K25`), which is removed; until
+  2026-12-07 they were all dropped (1,249 zones, mostly beta-streptococcus
+  erythromycin and clindamycin).
+- Zone entries dropped: 37 that are not a measurement (`DNR`, `CODE N/A`,
+  ...; also `V.12` and the like, MICs entered in the zone column) and 8
+  under 6 mm (smaller than the disk, so entry errors). The build log lists
+  them.
+- MICs are published as measured, including results the lab reported no
+  category (S/I/R) for: 3,738 of 361,164 (1%). Kept on purpose (decided
+  2026-12-07): the values are real measurements, and dropping them would
+  favour isolates that had extra tests. Most are the lab holding back a
+  category it could not give from the MIC alone, traced in the export:
+  - Penicillin, about 1,500: S. aureus at 0.12 or lower with no
+    beta-lactamase test. The lab reports S only after a negative
+    beta-lactamase test (penicillinase producers can test low), so many of
+    these may make penicillinase despite the low MIC.
+  - Amoxicillin-clavulanate, 1,380: nearly all ESBL-producing E. coli (1,219
+    of the 1,239 blank E. coli are ESBL positive; only 27 ESBL-positive
+    isolates have a category), so the lab suppresses this drug for ESBL
+    producers.
+  - Piperacillin-tazobactam, 485: 450 are E. coli, all of them
+    ceftriaxone-resistant (294 ESBL positive), mostly 2010-2014, so a
+    selective-reporting rule of those years.
+  - The rest (about 370, led by linezolid with 107) are a few dozen per
+    drug and were not traced.
+- Screens and resistance markers are not published: the cefoxitin screen
+  (MRSA), inducible clindamycin (D-test), ESBL, beta-lactamase, vancomycin
+  screen (VRE) and high-level gentamicin and streptomycin (enterococci). They
+  are positive/negative results, not MICs, so the pipeline drops them; MRSA,
+  ESBL or VRE rates would need a new, approved table. One affects a
+  published chart: about 870 staphylococci and streptococci have a
+  clindamycin MIC of 0.25 or lower but a positive D-test, which the lab
+  reported as resistant. The clindamycin MIC chart counts them among the
+  low MICs. (The cefoxitin screen does not cause this: the cloxacillin MICs
+  published already agree with it.)
+- Isolates are selected by the lab's index and companion flags, not by
+  genome QC: every one has a genome, and about 10% (2,760) have one flagged
+  ISSUES rather than PASS (fragmented assembly, low coverage, mixed strains,
+  contamination, ...). Their lab results are kept: genome QC judges the
+  later sequencing of the biobank copy, not the lab's susceptibility test.
 - Some drugs have very few isolates (a handful of MICs or zones); they are
   shown as they are.
 - Trimethoprim-sulfamethoxazole MICs mix two scales (combined and

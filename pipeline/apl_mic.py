@@ -13,23 +13,30 @@ the table pipeline/resistance.py expects: one row per isolate, its
 Steps, each logged with its count:
 
 1. Isolates: index isolates of a 30-day episode (``INDEX_30DAYS``), not
-   companions of another isolate (``IS_COMPANION``), of one of the 16 study
-   pathogens. The organism is used for this selection only and is not written,
-   though ``isolate_id`` links back to it in the export.
+   companions of another isolate (``IS_COMPANION``). The organism is not read:
+   the export is the bloodstream genomics collection, already almost entirely
+   the 16 study pathogens, and PathNet Classic rows (2006-2009) leave
+   ``ORG_LONG_NAME`` empty, so selecting on it dropped those years.
    The one-isolate-per-patient-and-year step cannot be applied: the export has
    no patient or date.
 2. Drugs: antibiotics in ``constants.DRUGS``, after mapping name variants
    (``ANTIBIOTIC_NAMES``). Screens and flags (cefoxitin screen, inducible
    clindamycin, ESBL, high-level aminoglycoside screens, ...) are dropped.
-3. MICs: the ``MIC`` column only (``INTERP`` and ``KB`` are ignored). A leading
-   ``V`` (PathNet Classic results) is removed; values that are not MICs
+3. MICs: the ``MIC`` column only (``INTERP`` and ``KB`` are ignored), so an
+   MIC the lab reported no category for is kept as measured (about 1%: mostly
+   S. aureus penicillin without a beta-lactamase test and ESBL E. coli
+   amoxicillin-clavulanate; see the README's open questions). A leading
+   ``V`` (PathNet Classic results) is removed, and a leading zero added where
+   PathNet Classic left it out (``<=.5`` becomes ``<=0.5``); values that are not MICs
    (``Neg``, ``Pos``, ``Syn-S``, ``CODE N/A``, ...) are dropped.
 4. Where an isolate has two different MICs for a drug (for example an
    automated result and a gradient strip), the higher one is kept.
 
 With ``--zones-out`` it also writes the Kirby-Bauer table, the same way from
 the ``KB`` column: zone diameters in whole mm for the same isolates and drugs.
-Values that are not a diameter (``N``, ``P``, ``Y``, ...) and diameters under
+A leading ``K`` or ``V`` before a whole number (PathNet Classic, 2006-2009:
+``K25``) is removed, as the ``V`` of its MICs is; ``V.12`` and the like stay
+out, being MICs in the wrong column. Values that are not a diameter (``N``, ``P``, ``Y``, ...) and diameters under
 6 mm (smaller than the disk, so entry errors) are dropped; where an isolate has
 two zones for a drug, the smaller (the more resistant reading) is kept.
 """
@@ -49,28 +56,25 @@ ANTIBIOTIC_NAMES = {
     "SYNERCID": "Quinupristin-dalfopristin",
     "CEFPODOXIME": "Cefpodoxime",
     "AMPICILLIN/SULBACTAM": "Ampicillin-sulbactam",
-    # Never reported on the same isolate as plain amoxicillin-clavulanate: the
-    # same test under the oral and intravenous report names.
+    # PathNet Classic (2006-2009) filed the Vitek ceftriaxone MIC under this
+    # name (full dilution series, <=1 to >=64) and left the plain Ceftriaxone
+    # line as CODE N/A, so it is the ceftriaxone MIC of those years, not a
+    # positive/negative screen. No isolate has both.
+    "CEFTRIAXONE SCREEN": "Ceftriaxone",
+    # From 2021 the lab reports amoxicillin-clavulanate under two names, never
+    # on the same isolate as the plain name (used 2006 to early 2021):
+    # - (PO): the Vitek GNB MIC, the same test and scale as the plain name, so
+    #   the MIC series runs on unbroken; the lab calls it S/I/R for oral use.
+    # - (IV): the AC/CZ disk zone, the lab's call for IV use. Its GNB line
+    #   holds no value, only that call (copied from the disk in 99% of
+    #   isolates), and is dropped here for having neither MIC nor zone.
+    # Both map to one drug, so from 2021 one download row holds the oral MIC
+    # and the IV disk zone, which the lab may call differently (one isolate: MIC 4
+    # S oral, 20 mm R IV). Nothing is wrong, since no S/I/R is published; see
+    # the README's open questions. Decided 2026-12-07: keep them merged.
     "Amoxicillin-clavulanate (PO)": "Amoxicillin-clavulanate",
     "Amoxicillin-clavulanate (IV)": "Amoxicillin-clavulanate",
 }
-
-# ORG_LONG_NAME values of the 16 study pathogens, for selecting isolates only.
-# Some names are cut at 30 characters in the export.
-STUDY_ORGANISMS = {
-    "Escherichia coli", "Staphylococcus aureus",
-    "Methicillin Resistant Staphylo", "Methicillin Resistant Staphylococcus aureus",
-    "Methicillin Sensitive Staphylo",
-    "Klebsiella pneumoniae", "Klebsiella pneumoniae complex", "Klebsiella oxytoca",
-    "Enterococcus faecalis", "Enterococcus faecium",
-    "Vancomycin Resistant Enterococ", "Vancomycin Resistant Enterococcus faecium",
-    "Pseudomonas aeruginosa",
-    "Group A Streptococcus", "Streptococcus pyogenes (Group A)",
-    "Group B Streptococcus", "Streptococcus agalactiae (Group B)",
-    "Group C Streptococcus", "Group G Streptococcus",
-    "Streptococcus bovis group",  # group D streptococci
-} | set(C.PATHOGEN_OF_ORGANISM)
-
 
 def _read(path):
     path = Path(path)
@@ -81,21 +85,18 @@ def _flag(col):
     return col.astype("string").str.strip().str.lower().isin(["true", "1", "yes"])
 
 
-def select_isolates(isolates, ast):
-    """IDs of index, non-companion isolates of a study pathogen."""
+def select_isolates(isolates):
+    """IDs of index, non-companion isolates."""
     keep = isolates[_flag(isolates["INDEX_30DAYS"]) & ~_flag(isolates["IS_COMPANION"])]
     logging.info("isolates: %d, of which %d index and not companions", len(isolates), len(keep))
-    orgs = ast.dropna(subset=["ORG_LONG_NAME"]).groupby("isolate_id").ORG_LONG_NAME.agg(set)
-    study = orgs[orgs.map(lambda names: bool(names & STUDY_ORGANISMS))].index
-    ids = keep.isolate_id[keep.isolate_id.isin(study)]
-    logging.info("isolates of a study pathogen: %d", len(ids))
-    return set(ids)
+    return set(keep.isolate_id)
 
 
 def mic_long(ast, ids):
     """Rows of (isolate, drug, MIC) for the selected isolates, cleaned and one per isolate and drug."""
     df = ast[ast.isolate_id.isin(ids) & ast.MIC.notna() & ast.ANTIBIOTIC.notna()]
-    mic = df.MIC.astype("string").str.replace(" ", "", regex=False).str.replace(r"^V", "", regex=True)
+    mic = (df.MIC.astype("string").str.replace(" ", "", regex=False).str.replace(r"^V", "", regex=True)
+           .str.replace(r"^([<>=]*)\.", r"\g<1>0.", regex=True))
     df = df.assign(drug=df.ANTIBIOTIC.str.strip().replace(ANTIBIOTIC_NAMES), mic=mic)
     dropped = df[~df.drug.isin(C.DRUGS)].ANTIBIOTIC.value_counts()
     logging.info("dropped %d results of %d screens or flags not in constants.DRUGS: %s",
@@ -115,7 +116,8 @@ def zone_long(ast, ids):
     """Rows of (isolate, drug, zone mm) for the selected isolates, cleaned and one per isolate and drug."""
     df = ast[ast.isolate_id.isin(ids) & ast.KB.notna() & ast.ANTIBIOTIC.notna()]
     df = df.assign(drug=df.ANTIBIOTIC.str.strip().replace(ANTIBIOTIC_NAMES),
-                   zone=pd.to_numeric(df.KB.astype("string").str.strip(), errors="coerce"))
+                   zone=pd.to_numeric(df.KB.astype("string").str.strip()
+                                      .str.replace(r"^[KV](?=\d+$)", "", regex=True), errors="coerce"))
     df = df[df.drug.isin(C.DRUGS)]
     bad = df.zone.isna() | (df.zone % 1 != 0)
     logging.info("zones: dropped %d values that are not a diameter in mm: %s", bad.sum(),
@@ -130,7 +132,7 @@ def zone_long(ast, ids):
 
 def build_zones(ast, isolates):
     """The Kirby-Bauer table: isolate_id and one column of zone diameters (mm) per drug."""
-    long = zone_long(ast, select_isolates(isolates, ast))
+    long = zone_long(ast, select_isolates(isolates))
     wide = long.pivot(index="isolate_id", columns="drug", values="zone").reset_index()
     wide.columns.name = None
     drugs = resistance.drug_order(c for c in wide.columns if c != "isolate_id")
@@ -141,7 +143,7 @@ def build_zones(ast, isolates):
 
 
 def build(ast, isolates, seed=None):
-    ids = select_isolates(isolates, ast)
+    ids = select_isolates(isolates)
     long = mic_long(ast, ids)
     wide = long.pivot(index="isolate_id", columns="drug", values="mic").reset_index()
     wide.columns.name = None
