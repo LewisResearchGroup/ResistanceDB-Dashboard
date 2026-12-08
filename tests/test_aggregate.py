@@ -273,3 +273,11 @@ def test_zone_table_refuses_what_is_not_a_diameter(tmp_path):
     with pytest.raises(ValueError, match="only hold"):
         zone_table(tmp_path, {resistance.ID: ["I1"], "Cefazolin": [20], "organism": ["E. coli"]})
 
+
+def test_release_needs_the_measurement_table(tmp_path):
+    mic = tmp_path / "mic.csv"
+    mic.write_text("isolate_id,Amikacin\nI000001,<=2\n")
+    with pytest.raises(SystemExit):
+        aggregate.main(["--release", "--mic", str(mic), "--measurements", str(tmp_path / "missing.csv"),
+                        "--out", str(tmp_path / "out" / "resistancedb.json")])
+    assert not (tmp_path / "out").exists()

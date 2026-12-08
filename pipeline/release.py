@@ -25,7 +25,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from .resistance import DOWNLOAD_COLUMNS, NOTE_RE
+from .resistance import DOWNLOAD_COLUMNS, NOTE_RE, note
 
 # Cube columns: [year, organism, onset, sex, age band, isolates, 30-day deaths,
 # isolates with known 30-day outcome]; those in RELEASED_CUBE keep their values.
@@ -103,7 +103,8 @@ def problems(folder: Path) -> list[str]:
     The summary must hold only the released values (``release`` changes
     nothing), and the folder only the summary, one download per drug with
     exactly isolate_id, MIC, zone diameter and note (only the measurement
-    count, ``resistance.NOTE_RE``), and the review tables.
+    count, ``resistance.NOTE_RE``, and the right count for the isolate's
+    rows), and the review tables.
     """
     out = []
     summary = json.loads((folder / "resistancedb.json").read_text())
@@ -119,13 +120,27 @@ def problems(folder: Path) -> list[str]:
             with open(folder / file, newline="") as f:
                 rows = csv.reader(f)
                 header = next(rows, [])
-                notes = {r[-1] for r in rows if r and r[-1]}
+                body = [r for r in rows if r]
+            notes = {r[-1] for r in body if r[-1]}
             if header != DOWNLOAD_COLUMNS:
                 out.append(f"{file} ({name}) has columns {header}, not {DOWNLOAD_COLUMNS}")
             elif any(not NOTE_RE.fullmatch(n) for n in notes):
                 bad = sorted(n for n in notes if not NOTE_RE.fullmatch(n))[:3]
                 out.append(f"{file} ({name}) has notes other than a measurement count: {bad}")
+            else:
+                wrong = _miscounted(body)
+                if wrong:
+                    out.append(f"{file} ({name}) has notes that do not count the isolate's rows: {wrong[:3]}")
     return out
+
+
+def _miscounted(rows):
+    """Isolates whose rows' notes are not the count of their MIC and zone rows (``resistance.note``)."""
+    counts = defaultdict(lambda: [0, 0])
+    for isolate, mic, zone, _ in rows:
+        counts[isolate][0] += bool(mic)
+        counts[isolate][1] += bool(zone)
+    return sorted({isolate for isolate, _, _, n in rows if n != note(*counts[isolate])})
 
 
 def main(argv=None):

@@ -193,9 +193,11 @@ Notes on the isolate-level downloads:
   measured more than once for a drug has a row per measurement, identical
   repeats included, and each of its rows has a `note` such as
   `2 measurements: 1 MIC, 1 zone`; the note is empty for an isolate measured
-  once. The release check refuses any other text in it. 7,177 isolate-drug
-  pairs have a note: 6,608 an MIC and a zone, 543 two MICs (463 of them
-  different, mostly an automated MIC and a gradient strip), and the rest two
+  once. The release check refuses any other text in it, and a count that does
+  not match the isolate's rows; `--release` stops if the measurement table
+  is missing. 7,177 isolate-drug pairs have a note: 6,608 an MIC and a zone,
+  543 two MICs (463 of them different, mostly an automated MIC and a
+  gradient strip), and the rest two
   or more zones or three or four measurements. Two of the identical zone
   repeats are one amoxicillin-clavulanate disk the lab reported under both
   its IV and oral names.

@@ -79,6 +79,14 @@ def test_check_allows_only_a_measurement_count_in_notes(tmp_path):
     assert release.problems(tmp_path) == []
 
 
+def test_check_stops_notes_that_miscount_the_rows(tmp_path):
+    # the note says two measurements but the isolate has one row (a repeat lost), and one row lacks its note
+    write_release(tmp_path, released_with_drug(),
+                  rows=[["I000001", "<=2", "", TWO], ["I000002", "4", "", ""], ["I000002", "", "20", TWO]])
+    found = [p for p in release.problems(tmp_path) if "do not count" in p]
+    assert found and "I000001" in found[0] and "I000002" in found[0]
+
+
 def test_check_stops_other_text_in_notes(tmp_path):
     write_release(tmp_path, released_with_drug(), note="E. coli, 2009")
     assert any("notes other than a measurement count" in p for p in release.problems(tmp_path))

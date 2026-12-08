@@ -336,7 +336,8 @@ def main(argv=None):
                         help="Kirby-Bauer zone diameters, one row per isolate (pipeline/resistance.py)")
     parser.add_argument("--measurements", type=Path, default=Path("data/mic-measurements.csv"),
                         help="every MIC and zone measurement, repeats kept, for the downloads "
-                             "(pipeline/resistance.py); without it each isolate's single values are used")
+                             "(pipeline/resistance.py); without it each isolate's single values are used. "
+                             "Required with --release")
     parser.add_argument("--year-min", type=int, default=C.YEARS[0])
     parser.add_argument("--year-max", type=int, default=C.YEARS[1])
     parser.add_argument("--export-dir", type=Path, default=None,
@@ -345,6 +346,9 @@ def main(argv=None):
                         help="keep only what is published (pipeline/release.py), and write the "
                              "released tables as CSV in tables/ next to --out for review")
     args = parser.parse_args(argv)
+    if args.release and args.mic.exists() and not args.measurements.exists():
+        # without it the downloads would hold one value per isolate, every repeat lost
+        parser.error(f"--release needs the measurement table, and {args.measurements} is missing")
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
     age_std = None
