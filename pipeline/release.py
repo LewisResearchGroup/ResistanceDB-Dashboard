@@ -6,8 +6,9 @@ served with it, so only what the visible tabs need is published, as approved:
 - infections by year, organism and onset (``cube`` columns 0-2 and 5);
 - the labels and totals they need: years, organisms, onsets, patients;
 - the MIC and Kirby-Bauer zone diameter summaries and distributions per
-  drug, and each drug's download of isolate_id, MIC and zone diameter
-  (``mic/*.csv``).
+  drug, and each drug's download (``mic/*.csv``): one row per measurement
+  with isolate_id, the MIC or the zone diameter, and a note counting the
+  isolate's measurements where it has more than one.
 
 Everything else keeps its place in the file with no value (``null``, or an
 empty list for a whole table), so the file keeps one shape across releases:
@@ -24,7 +25,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from .resistance import DOWNLOAD_COLUMNS
+from .resistance import DOWNLOAD_COLUMNS, NOTE_RE
 
 # Cube columns: [year, organism, onset, sex, age band, isolates, 30-day deaths,
 # isolates with known 30-day outcome]; those in RELEASED_CUBE keep their values.
@@ -101,7 +102,8 @@ def problems(folder: Path) -> list[str]:
 
     The summary must hold only the released values (``release`` changes
     nothing), and the folder only the summary, one download per drug with
-    exactly isolate_id, MIC and zone diameter, and the review tables.
+    exactly isolate_id, MIC, zone diameter and note (only the measurement
+    count, ``resistance.NOTE_RE``), and the review tables.
     """
     out = []
     summary = json.loads((folder / "resistancedb.json").read_text())
@@ -115,9 +117,14 @@ def problems(folder: Path) -> list[str]:
     for file, name in sorted(drugs.items()):
         if file in files:
             with open(folder / file, newline="") as f:
-                header = next(csv.reader(f), [])
+                rows = csv.reader(f)
+                header = next(rows, [])
+                notes = {r[-1] for r in rows if r and r[-1]}
             if header != DOWNLOAD_COLUMNS:
                 out.append(f"{file} ({name}) has columns {header}, not {DOWNLOAD_COLUMNS}")
+            elif any(not NOTE_RE.fullmatch(n) for n in notes):
+                bad = sorted(n for n in notes if not NOTE_RE.fullmatch(n))[:3]
+                out.append(f"{file} ({name}) has notes other than a measurement count: {bad}")
     return out
 
 
@@ -133,4 +140,3 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
-

@@ -53,7 +53,8 @@ import pandas as pd
 from . import constants as C
 from . import release
 from .cohort import build_cohort
-from .resistance import drug_files, read_table as read_mic_table, read_zone_table, summarize as summarize_mic
+from .resistance import (drug_files, read_measurements, read_table as read_mic_table, read_zone_table,
+                         summarize as summarize_mic)
 
 
 def age_band_index(age):
@@ -333,6 +334,9 @@ def main(argv=None):
                         help="organism-free MIC table, one row per isolate (pipeline/resistance.py)")
     parser.add_argument("--zones", type=Path, default=Path("data/zone-isolates.csv"),
                         help="Kirby-Bauer zone diameters, one row per isolate (pipeline/resistance.py)")
+    parser.add_argument("--measurements", type=Path, default=Path("data/mic-measurements.csv"),
+                        help="every MIC and zone measurement, repeats kept, for the downloads "
+                             "(pipeline/resistance.py); without it each isolate's single values are used")
     parser.add_argument("--year-min", type=int, default=C.YEARS[0])
     parser.add_argument("--year-max", type=int, default=C.YEARS[1])
     parser.add_argument("--export-dir", type=Path, default=None,
@@ -386,8 +390,11 @@ def main(argv=None):
         resistance_files = args.out.parent / "mic"
         if args.release:  # no file left over from an earlier release
             shutil.rmtree(resistance_files, ignore_errors=True)
-        drug_files(mic, resistance_files, zones)
-        logging.info("wrote one MIC download per drug to %s", resistance_files)
+        measurements = read_measurements(args.measurements) if args.measurements.exists() else None
+        if measurements is None:
+            logging.info("%s not found; the downloads hold one MIC and zone per isolate", args.measurements)
+        drug_files(mic, resistance_files, zones, measurements)
+        logging.info("wrote one download per drug to %s (one row per measurement)", resistance_files)
     if args.release:
         review = args.out.parent / "tables"
         shutil.rmtree(review, ignore_errors=True)

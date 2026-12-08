@@ -75,3 +75,11 @@ def test_zones_strip_pathnet_prefixes():
     assert zones.loc["C", "Erythromycin"] == 21
     assert "B" not in zones.index and pd.isna(zones.loc["C", "Clindamycin"])
 
+
+def test_measurements_keep_every_repeat(export):
+    ast, isolates = export
+    ids = apl_mic.select_isolates(isolates)
+    m = apl_mic.mic_measurements(ast, ids)
+    a = m[(m.isolate_id == "A") & (m.drug == "Ceftriaxone")]
+    assert sorted(a.mic) == ["4", "<=1"]  # both kept; the MIC table keeps only the higher
+    assert set(apl_mic.mic_long(ast, ids).merge(m).itertuples(index=False)) <= set(m.itertuples(index=False))

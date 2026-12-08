@@ -10,6 +10,7 @@ MIC ?= data/mic-isolates.csv
 # Real data, kept apart from the mock files above so `make aggregate` stays synthetic.
 APL_MIC ?= data/apl-mic-isolates.csv
 APL_ZONES ?= data/apl-zone-isolates.csv
+APL_MEASUREMENTS ?= data/apl-measurements.csv
 APL_COHORT ?= data/apl-cohort.parquet
 SUMMARY ?= web/public/data/resistancedb.json
 EXPORT ?= data/export
@@ -29,7 +30,8 @@ mock-data:
 # The MIC and zone tables from the APL genomics AST export (index,
 # non-companion isolates; the organism is not read). Usage: make mic-apl APL=/path/to/deidentified
 mic-apl:
-	uv run python -m pipeline.apl_mic --ast $(APL)/ast_results.parquet --isolates $(APL)/isolates.parquet --out $(APL_MIC) --zones-out $(APL_ZONES)
+	uv run python -m pipeline.apl_mic --ast $(APL)/ast_results.parquet --isolates $(APL)/isolates.parquet --out $(APL_MIC) --zones-out $(APL_ZONES) \
+		--measurements-out $(APL_MEASUREMENTS)
 
 # The minimum cohort extract for the Overview from the APL/AHS outcomes table.
 # Usage: make cohort-apl OUTCOMES=/path/to/..._Outcomes_and_SeverityScores.csv
@@ -49,7 +51,7 @@ aggregate-apl:
 RELEASE ?= release
 release-apl:
 	uv run python -m pipeline.aggregate --release --data $(APL_COHORT) --mic $(APL_MIC) --zones $(APL_ZONES) \
-		--population none --age-standardized none --age-sex-incidence none \
+		--measurements $(APL_MEASUREMENTS) --population none --age-standardized none --age-sex-incidence none \
 		--treatment-by-day none --treatment-72h none --out $(RELEASE)/resistancedb.json
 
 # Put the release in the site's data folder, as the deploy does: the summary and

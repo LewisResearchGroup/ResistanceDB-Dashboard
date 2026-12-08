@@ -64,7 +64,11 @@ reported: `<=0.25`, `2`, `>32`. An empty cell means not tested.
 
 Interpretations are left out because breakpoints depend on the organism. The
 website gets each drug's isolate count and MIC distribution, and one download
-per drug (`isolate_id`, MIC, zone diameter). The rules are in `pipeline/resistance.py`.
+per drug with one row per measurement (`isolate_id`, MIC or zone diameter, and
+a note counting the isolate's measurements where it has more than one), from
+`data/mic-measurements.csv` (`isolate_id`, `drug`, `mic`, `zone_mm`: every
+measurement, repeats kept; optional, without it each isolate's single MIC and
+zone are the measurements). The rules are in `pipeline/resistance.py`.
 
 Kirby-Bauer disk diffusion results come the same way in
 `data/zone-isolates.csv` (optional): `isolate_id` and one column per drug,
@@ -89,7 +93,8 @@ bloodstream genomics collection, already almost entirely the 16 study
 pathogens, and its PathNet Classic rows, 2006-2009, have no `ORG_LONG_NAME`),
 drugs in `constants.DRUGS` after renaming variants,
 screens and flags dropped, the `V` prefix of PathNet Classic results removed,
-the higher MIC kept where an isolate has two. The one-per-patient-and-year
+the higher MIC kept where an isolate has two (every measurement also goes to
+`data/apl-measurements.csv` for the downloads). The one-per-patient-and-year
 step is not applied: the export has no patient or date.
 
 `make mock-data` writes synthetic versions of both (`--full` adds every

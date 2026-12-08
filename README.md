@@ -36,9 +36,11 @@ data/ (row-level, git-ignored)
   `isolate_id` and one MIC column per drug, nothing else (no organism,
   interpretation, patient or date; `pipeline/resistance.py` refuses any other
   column). Kirby-Bauer zone diameters (mm) come in a second table of the same
-  shape. The website gets each drug's MIC and zone distributions, and the
-  Resistance tab offers the selected drug's results (`isolate_id`, `mic`,
-  `zone_mm`) as a download.
+  shape. The charts use one value per isolate and drug (the higher MIC, the
+  smaller zone, where it was measured more than once). The Resistance tab
+  offers the selected drug's results as a download with **one row per
+  measurement** (`isolate_id`, `mic`, `zone_mm`, `note`), built from a third
+  table that keeps every measurement, repeats included.
   `isolate_id` is the key of the de-identified export, so whoever holds that
   export can link the MICs back to the organism.
 - **Only an approved release is published.** The real data's summary is cut
@@ -127,7 +129,7 @@ the pipeline uses them when they are present. Drug columns in it are ignored.
 The site is live at https://dashboard.resistancedb.org/, served by GitHub
 Pages. The site's data are the committed release in `release/`: the summary
 (`resistancedb.json`) and one download per drug (`mic/`: `isolate_id`, `mic`,
-`zone_mm`), with readable
+`zone_mm`, `note`, one row per measurement), with readable
 copies of the same tables in `release/tables/` for review.
 [pipeline/release.py](pipeline/release.py) decides what is in it; everything
 else keeps its place in the summary with no value (`null`), to be filled in by
@@ -171,7 +173,7 @@ the site, as is (no small-cell suppression):
 | Labels and totals | years, the 16 organisms and their Gram groups, onsets, patients |
 | MIC summary and distribution | per drug: isolates with an MIC, and isolates at each MIC |
 | Zone summary and distribution | per drug: isolates with a Kirby-Bauer zone, and isolates at each diameter (mm) |
-| Downloads (`release/mic/*.csv`) | per drug, one row per isolate: `isolate_id`, `mic`, `zone_mm` |
+| Downloads (`release/mic/*.csv`) | per drug, one row per measurement: `isolate_id`, `mic` or `zone_mm`, and `note` (the isolate's measurement count, where more than one) |
 
 Everything else in the summary is `null` (or an empty list for a whole table):
 sex, age band and 30-day outcome in the infections table, the cohort steps
@@ -186,6 +188,20 @@ it is 22,681. Kept as is on 2026-12-04; to make it match, count patients after
 
 Notes on the isolate-level downloads:
 
+- One row per measurement (decided 2026-12-07): each row holds an MIC or a
+  zone diameter, never both, since they are separate tests. An isolate
+  measured more than once for a drug has a row per measurement, identical
+  repeats included, and each of its rows has a `note` such as
+  `2 measurements: 1 MIC, 1 zone`; the note is empty for an isolate measured
+  once. The release check refuses any other text in it. 7,177 isolate-drug
+  pairs have a note: 6,608 an MIC and a zone, 543 two MICs (463 of them
+  different, mostly an automated MIC and a gradient strip), and the rest two
+  or more zones or three or four measurements. Two of the identical zone
+  repeats are one amoxicillin-clavulanate disk the lab reported under both
+  its IV and oral names.
+- The charts still count one value per isolate (the higher MIC, the smaller
+  zone), so their totals are isolates, not measurements. Whether they should
+  count every measurement is open.
 - `isolate_id` is the code of the de-identified APL export (`I` and six
   digits), not the lab's accession; the codes are in no particular order
   (they do not follow the accessions). The crosswalk to accessions stays
@@ -283,6 +299,14 @@ Open questions about the real data (first release):
   ...; also `V.12` and the like, MICs entered in the zone column) and 8
   under 6 mm (smaller than the disk, so entry errors). The build log lists
   them.
+- Amoxicillin-clavulanate: from 2021 the lab reports it as "(PO)" (the Vitek
+  MIC, judged for oral use) and "(IV)" (a disk zone, judged for IV use). Both
+  are merged into one drug (decided 2026-12-07): the "(PO)" MIC continues the
+  2006-2021 MIC series, and nearly all its zones (about 1,121 of 1,147) are
+  the 2021-2022 IV disk. So from 2021 an isolate's download rows can hold an
+  oral MIC and an IV zone that the lab called differently (one isolate: MIC
+  4, S for oral; 20 mm, R for IV). The values are as measured; no S/I/R is published. The
+  lab's IV breakpoint is not in the export.
 - MICs are published as measured, including results the lab reported no
   category (S/I/R) for: 3,738 of 361,164 (1%). Kept on purpose (decided
   2026-12-07): the values are real measurements, and dropping them would

@@ -39,13 +39,13 @@ def test_review_tables_have_labels():
     assert ["patients", 3] in t["totals"]
 
 
-def write_release(folder, summary_dict, mic_header=("isolate_id", "mic", "zone_mm")):
+def write_release(folder, summary_dict, mic_header=("isolate_id", "mic", "zone_mm", "note"), note="", rows=None):
     import csv
     import json
     (folder / "mic").mkdir()
     (folder / "resistancedb.json").write_text(json.dumps(summary_dict))
     with open(folder / "mic" / "amikacin.csv", "w", newline="") as f:
-        csv.writer(f).writerows([list(mic_header), ["I000001", "<=2", ""]])
+        csv.writer(f).writerows([list(mic_header)] + (rows or [["I000001", "<=2", "", note]]))
 
 
 def released_with_drug():
@@ -63,9 +63,22 @@ def test_check_passes_a_clean_release(tmp_path):
 def test_check_stops_unreleased_values_files_and_columns(tmp_path):
     s = released_with_drug()
     s["cube"][0][6] = 1  # a 30-day death, not in the release
-    write_release(tmp_path, s, mic_header=("isolate_id", "mic", "zone_mm", "organism"))
+    write_release(tmp_path, s, mic_header=("isolate_id", "mic", "zone_mm", "note", "organism"))
     (tmp_path / "cohort.csv").write_text("raw\n")
     found = release.problems(tmp_path)
     assert any("outside the release" in p for p in found)
     assert "unexpected file cohort.csv" in found
     assert any(p.startswith("mic/amikacin.csv (Amikacin) has columns") for p in found)
+
+
+TWO = "2 measurements: 1 MIC, 1 zone"
+
+
+def test_check_allows_only_a_measurement_count_in_notes(tmp_path):
+    write_release(tmp_path, released_with_drug(), rows=[["I000001", "<=2", "", TWO], ["I000001", "", "18", TWO]])
+    assert release.problems(tmp_path) == []
+
+
+def test_check_stops_other_text_in_notes(tmp_path):
+    write_release(tmp_path, released_with_drug(), note="E. coli, 2009")
+    assert any("notes other than a measurement count" in p for p in release.problems(tmp_path))

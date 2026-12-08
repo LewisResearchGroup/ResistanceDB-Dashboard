@@ -191,6 +191,7 @@ def test_drug_files_hold_id_and_mic(mic, summary, tmp_path):
     f = pd.read_csv(tmp_path / d["file"].removeprefix("mic/"), dtype=str)
     assert list(f.columns) == resistance.DOWNLOAD_COLUMNS
     assert len(f) == d["tested"] and f[resistance.ID].is_unique and f.zone_mm.isna().all()
+    assert f.note.isna().all()  # one measurement each: no note
     assert len(list(tmp_path.glob("*.csv"))) == len(summary["resistance"]["drugs"])
 
 
@@ -213,8 +214,55 @@ def test_zones_join_the_mic_downloads_and_summaries(tmp_path):
     out = tmp_path / "mic"
     resistance.drug_files(mic, out, zones)
     f = pd.read_csv(out / "cefazolin.csv", dtype=str).fillna("")
-    assert f.values.tolist() == [["I1", "<=4", ""], ["I2", "16", "6"], ["I3", "", "24"]]
-    assert pd.read_csv(out / "fosfomycin.csv", dtype=str).fillna("").values.tolist() == [["I2", "", "20"]]
+    # An MIC and a zone are separate tests: one row each, with a note on both.
+    two = "2 measurements: 1 MIC, 1 zone"
+    assert f.values.tolist() == [["I1", "<=4", "", ""], ["I2", "16", "", two], ["I2", "", "6", two],
+                                 ["I3", "", "24", ""]]
+    assert pd.read_csv(out / "fosfomycin.csv", dtype=str).fillna("").values.tolist() == [["I2", "", "20", ""]]
+
+
+def test_downloads_keep_every_measurement(tmp_path):
+    mic = resistance.clean(pd.DataFrame({resistance.ID: ["I1", "I2"], "Ampicillin": ["<=2", "4"]}))
+    zones = zone_table(tmp_path, {resistance.ID: ["I2"], "Ampicillin": [12]})
+    m = pd.DataFrame([("I1", "Ampicillin", "1.5", None), ("I1", "Ampicillin", "<=2", None),
+                      ("I2", "Ampicillin", "4", None), ("I2", "Ampicillin", "4", None),  # identical repeat
+                      ("I2", "Ampicillin", None, "12"), ("I2", "Ampicillin", None, "14")],
+                     columns=list(resistance.MEASUREMENT_COLUMNS))
+    fn = tmp_path / "m.csv"
+    m.to_csv(fn, index=False)
+    out = tmp_path / "mic"
+    resistance.drug_files(mic, out, zones, resistance.read_measurements(fn))
+    f = pd.read_csv(out / "ampicillin.csv", dtype=str).fillna("")
+    a, b = "2 measurements: 2 MICs", "4 measurements: 2 MICs, 2 zones"
+    assert f.values.tolist() == [["I1", "1.5", "", a], ["I1", "<=2", "", a],
+                                 ["I2", "4", "", b], ["I2", "4", "", b], ["I2", "", "12", b], ["I2", "", "14", b]]
+    assert all(resistance.NOTE_RE.fullmatch(n) for n in f.note if n)
+
+
+def test_measurements_must_match_the_single_values(tmp_path):
+    mic = resistance.clean(pd.DataFrame({resistance.ID: ["I1"], "Ampicillin": ["<=2"]}))
+    fn = tmp_path / "m.csv"
+    pd.DataFrame([("I1", "Ampicillin", "4", None)], columns=list(resistance.MEASUREMENT_COLUMNS)).to_csv(fn, index=False)
+    with pytest.raises(ValueError, match="not among"):
+        resistance.drug_files(mic, tmp_path / "mic", None, resistance.read_measurements(fn))
+    pd.DataFrame([("I1", "Ampicillin", "<=2", None), ("I9", "Ampicillin", "1", None)],
+                 columns=list(resistance.MEASUREMENT_COLUMNS)).to_csv(fn, index=False)
+    with pytest.raises(ValueError, match="different isolates"):
+        resistance.drug_files(mic, tmp_path / "mic", None, resistance.read_measurements(fn))
+
+
+def test_measurement_table_refuses_other_columns_and_values(tmp_path):
+    fn = tmp_path / "m.csv"
+    pd.DataFrame({"isolate_id": ["I1"], "drug": ["Ampicillin"], "mic": ["2"], "zone_mm": [None],
+                  "organism": ["E. coli"]}).to_csv(fn, index=False)
+    with pytest.raises(ValueError, match="exactly the columns"):
+        resistance.read_measurements(fn)
+    pd.DataFrame([("I1", "Ampicillin", "S", None)], columns=list(resistance.MEASUREMENT_COLUMNS)).to_csv(fn, index=False)
+    with pytest.raises(ValueError, match="not MICs"):
+        resistance.read_measurements(fn)
+    pd.DataFrame([("I1", "Ampicillin", "2", "20")], columns=list(resistance.MEASUREMENT_COLUMNS)).to_csv(fn, index=False)
+    with pytest.raises(ValueError, match="exactly one"):
+        resistance.read_measurements(fn)
 
 
 def test_zone_table_refuses_what_is_not_a_diameter(tmp_path):
@@ -224,3 +272,4 @@ def test_zone_table_refuses_what_is_not_a_diameter(tmp_path):
         zone_table(tmp_path, {resistance.ID: ["I1"], "Cefazolin": [3]})
     with pytest.raises(ValueError, match="only hold"):
         zone_table(tmp_path, {resistance.ID: ["I1"], "Cefazolin": [20], "organism": ["E. coli"]})
+

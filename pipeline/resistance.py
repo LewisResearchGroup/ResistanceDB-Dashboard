@@ -19,8 +19,13 @@ millimetres instead of MICs (``read_zone_table``). Many isolates have a zone
 and no MIC for a drug, or both.
 
 The website gets the summaries built here (per drug, the isolates tested and
-the MIC and zone distributions) and, for download, one file per drug with
-``isolate_id``, the MIC and the zone diameter (``drug_files``).
+the MIC and zone distributions, one value per isolate) and, for download, one
+file per drug (``drug_files``) with one row per measurement: ``isolate_id``,
+the MIC or the zone diameter, and a ``note`` where the isolate has more than
+one measurement for that drug. The measurements come from a third table
+(``read_measurements``: ``isolate_id``, ``drug``, ``mic``, ``zone_mm``, every
+repeat kept); without it each isolate's single MIC and zone are the
+measurements.
 """
 
 import logging
@@ -35,8 +40,12 @@ _MIC_RE = re.compile(r"^(<=|>=|<|>|=)?([0-9]*\.?[0-9]+)$")
 ID = "isolate_id"
 # Zone diameters: whole millimetres, from 6 (the disk itself, no zone) up.
 ZONE_MIN, ZONE_MAX = 6, 99
-# Columns of each drug's download.
-DOWNLOAD_COLUMNS = [ID, "mic", "zone_mm"]
+# Columns of each drug's download: one row per measurement, MIC or zone.
+DOWNLOAD_COLUMNS = [ID, "mic", "zone_mm", "note"]
+# Columns of the measurement table (every MIC and zone, repeats kept).
+MEASUREMENT_COLUMNS = (ID, "drug", "mic", "zone_mm")
+# The only text the note column may hold, e.g. "2 measurements: 1 MIC, 1 zone".
+NOTE_RE = re.compile(r"\d+ measurements: (\d+ MICs?|\d+ zones?|\d+ MICs?, \d+ zones?)")
 # Optional marker column (all true) for a synthetic table, so the website can
 # label its downloads; it carries no information about any isolate.
 SYNTHETIC = "SYNTHETIC"
@@ -122,6 +131,77 @@ def read_zone_table(path):
     return out[out.drop(columns=ID).notna().any(axis=1)].reset_index(drop=True)
 
 
+def read_measurements(path):
+    """Every MIC and zone measurement: ``isolate_id``, ``drug``, ``mic``, ``zone_mm``, one row each.
+
+    Each row holds exactly one of an MIC or a zone diameter. Repeats (the same
+    isolate and drug measured more than once) are kept, identical ones too.
+    """
+    path = Path(path)
+    df = pd.read_parquet(path) if path.suffix == ".parquet" else pd.read_csv(path, dtype=str)
+    if tuple(df.columns) != MEASUREMENT_COLUMNS:
+        raise ValueError(f"the measurement table must have exactly the columns {list(MEASUREMENT_COLUMNS)}; "
+                         f"found {list(df.columns)}")
+    out = pd.DataFrame({ID: df[ID].astype("string"), "drug": df["drug"].astype("string"),
+                        "mic": _text(df["mic"]), "zone_mm": pd.to_numeric(_text(df["zone_mm"]), errors="coerce")})
+    if not out.drug.isin(C.DRUGS).all():
+        raise ValueError(f"drugs not in constants.DRUGS: {sorted(set(out.drug[~out.drug.isin(C.DRUGS)]))[:5]}")
+    if (out.mic.notna() == out.zone_mm.notna()).any():
+        raise ValueError("each measurement row must hold exactly one of an MIC or a zone diameter")
+    bad = sorted(v for v in set(out.mic.dropna()) if not _MIC_RE.match(v))
+    if bad:
+        raise ValueError(f"values that are not MICs: {bad[:5]}")
+    z = out.zone_mm.dropna()
+    if ((z % 1 != 0) | (z < ZONE_MIN) | (z > ZONE_MAX)).any():
+        raise ValueError("zone diameters must be whole mm from 6 to 99")
+    out["zone_mm"] = out.zone_mm.astype("Int64")
+    return out
+
+
+def _measurements_from(table, zones):
+    """The measurement table implied by one MIC and one zone per isolate (no repeats)."""
+    parts = []
+    if ID in table.columns:
+        mic = table.melt(id_vars=ID, value_vars=[c for c in table.columns if c in C.DRUGS],
+                         var_name="drug", value_name="mic").dropna(subset=["mic"])
+        parts.append(mic.assign(mic=mic.mic.astype("string"), zone_mm=pd.array([pd.NA] * len(mic), dtype="Int64")))
+    if zones is not None:
+        zone = zones.melt(id_vars=ID, value_vars=[c for c in zones.columns if c in C.DRUGS],
+                          var_name="drug", value_name="zone_mm").dropna(subset=["zone_mm"])
+        parts.append(zone.assign(zone_mm=zone.zone_mm.astype("Int64"),
+                                 mic=pd.array([pd.NA] * len(zone), dtype="string")))
+    parts = [p[list(MEASUREMENT_COLUMNS)] for p in parts if len(p)]
+    return pd.concat(parts) if parts else pd.DataFrame(columns=list(MEASUREMENT_COLUMNS))
+
+
+def _check_matches(measurements, table, zones):
+    """The summaries' single value per isolate must be one of that isolate's measurements, and no more isolates."""
+    for kind, wide in (("mic", table), ("zone_mm", zones)):
+        if wide is None or ID not in wide.columns:
+            continue
+        single = (wide.melt(id_vars=ID, value_vars=[c for c in wide.columns if c in C.DRUGS],
+                            var_name="drug", value_name=kind).dropna(subset=[kind]))
+        m = measurements.dropna(subset=[kind])
+        have = set(zip(m[ID], m["drug"], m[kind].astype(str)))
+        pairs_m = set(zip(m[ID], m["drug"]))
+        pairs_s = set(zip(single[ID], single["drug"]))
+        if pairs_m != pairs_s:
+            raise ValueError(f"the measurement table and the {kind} table cover different isolates and drugs "
+                             f"({len(pairs_m - pairs_s)} only in measurements, {len(pairs_s - pairs_m)} only in the table)")
+        missing = [t for t in zip(single[ID], single["drug"], single[kind].astype(str)) if t not in have]
+        if missing:
+            raise ValueError(f"{kind} values that are not among the isolate's measurements: {missing[:3]}")
+
+
+def note(n_mic, n_zone):
+    """The download's note for an isolate with more than one measurement of a drug, else empty."""
+    if n_mic + n_zone < 2:
+        return ""
+    parts = [f"{n_mic} MIC{'s' if n_mic > 1 else ''}"] if n_mic else []
+    parts += [f"{n_zone} zone{'s' if n_zone > 1 else ''}"] if n_zone else []
+    return f"{n_mic + n_zone} measurements: {', '.join(parts)}"
+
+
 def _drugs(table, zones):
     cols = [c for c in table.columns if c in C.DRUGS]
     if zones is not None:
@@ -129,30 +209,45 @@ def _drugs(table, zones):
     return drug_order(cols)
 
 
-def drug_files(table, out_dir, zones=None):
-    """One CSV per drug: ``isolate_id``, MIC and zone diameter (mm), isolates with either.
+def drug_files(table, out_dir, zones=None, measurements=None):
+    """One CSV per drug, one row per measurement: ``isolate_id``, ``mic``, ``zone_mm``, ``note``.
 
-    Every file has the same three columns, empty where an isolate has no MIC or
-    no zone for that drug. A table without ``isolate_id`` (some synthetic ones)
-    gives files without it.
+    Each row holds an MIC or a zone diameter, never both: an MIC and a zone are
+    separate tests. An isolate measured more than once for the drug has one row
+    per measurement (identical repeats too), each with a ``note`` such as
+    ``2 measurements: 1 MIC, 1 zone``; the note is empty otherwise. Rows are
+    ordered by isolate, MICs (lowest first) before zones (smallest first).
+
+    ``measurements`` (``read_measurements``) supplies every measurement; it must
+    cover the same isolates and drugs as ``table`` and ``zones`` and include
+    their values. Without it, each isolate's single MIC and zone are used. A
+    table without ``isolate_id`` (some synthetic ones) gives files without it.
     """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("*.csv"):
         old.unlink()
     has_id = ID in table.columns
+    if not has_id:
+        for d in _drugs(table, None):
+            part = table[[d]].dropna().rename(columns={d: "mic"}).assign(zone_mm=pd.NA, note="")
+            part[DOWNLOAD_COLUMNS[1:]].to_csv(out_dir / f"{drug_slug(d)}.csv", index=False)
+        return
+    if measurements is None:
+        measurements = _measurements_from(table, zones)
+    else:
+        _check_matches(measurements, table, zones)
+    m = measurements.copy()
+    m["is_zone"] = m.zone_mm.notna()
+    m["key"] = [(1, float(z), 0, "") if iz else (0,) + mic_key(v) for v, z, iz in zip(m.mic, m.zone_mm, m.is_zone)]
     for d in _drugs(table, zones):
-        mic = (table[[ID, d]] if has_id else table[[d]]).dropna(subset=[d]) if d in table else pd.DataFrame(columns=[ID, d])
-        mic = mic.rename(columns={d: "mic"})
-        if zones is not None and d in zones and has_id:
-            zone = zones[[ID, d]].dropna(subset=[d]).rename(columns={d: "zone_mm"})
-            part = mic.merge(zone, on=ID, how="outer")
-        else:
-            part = mic.assign(zone_mm=pd.NA)
+        part = m[m.drug == d]
         if part.empty:
             continue
-        cols = DOWNLOAD_COLUMNS if has_id else DOWNLOAD_COLUMNS[1:]
-        part[cols].sort_values(cols[0]).to_csv(out_dir / f"{drug_slug(d)}.csv", index=False)
+        counts = part.groupby(ID).is_zone.agg(n_zone="sum", n="size")
+        notes = {i: note(int(r.n - r.n_zone), int(r.n_zone)) for i, r in counts.iterrows()}
+        part = part.assign(note=part[ID].map(notes)).sort_values([ID, "key"])
+        part[DOWNLOAD_COLUMNS].to_csv(out_dir / f"{drug_slug(d)}.csv", index=False)
 
 
 def summarize(table, zones=None):

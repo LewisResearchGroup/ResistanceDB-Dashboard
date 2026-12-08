@@ -30,7 +30,10 @@ Steps, each logged with its count:
    PathNet Classic left it out (``<=.5`` becomes ``<=0.5``); values that are not MICs
    (``Neg``, ``Pos``, ``Syn-S``, ``CODE N/A``, ...) are dropped.
 4. Where an isolate has two different MICs for a drug (for example an
-   automated result and a gradient strip), the higher one is kept.
+   automated result and a gradient strip), the higher one is kept in this
+   table, which gives the charts one value per isolate. With
+   ``--measurements-out`` every measurement is also written, repeats kept
+   (identical ones too), and the downloads are built from that.
 
 With ``--zones-out`` it also writes the Kirby-Bauer table, the same way from
 the ``KB`` column: zone diameters in whole mm for the same isolates and drugs.
@@ -92,8 +95,8 @@ def select_isolates(isolates):
     return set(keep.isolate_id)
 
 
-def mic_long(ast, ids):
-    """Rows of (isolate, drug, MIC) for the selected isolates, cleaned and one per isolate and drug."""
+def mic_measurements(ast, ids):
+    """Every MIC measurement of the selected isolates, cleaned: (isolate, drug, MIC), repeats kept."""
     df = ast[ast.isolate_id.isin(ids) & ast.MIC.notna() & ast.ANTIBIOTIC.notna()]
     mic = (df.MIC.astype("string").str.replace(" ", "", regex=False).str.replace(r"^V", "", regex=True)
            .str.replace(r"^([<>=]*)\.", r"\g<1>0.", regex=True))
@@ -105,15 +108,20 @@ def mic_long(ast, ids):
     is_mic = df.mic.str.match(resistance._MIC_RE.pattern).fillna(False).astype(bool)
     logging.info("dropped %d values that are not MICs: %s", (~is_mic).sum(),
                  df.mic[~is_mic].value_counts().head(8).to_dict())
-    df = df[is_mic]
+    return df[is_mic][["isolate_id", "drug", "mic"]].reset_index(drop=True)
+
+
+def mic_long(ast, ids):
+    """Rows of (isolate, drug, MIC) for the selected isolates, one per isolate and drug (the highest)."""
+    df = mic_measurements(ast, ids)
     keys = [resistance.mic_key(m) for m in df.mic]
     df = df.assign(value=[k[0] for k in keys], rank=[k[1] for k in keys])
     df = df.sort_values(["value", "rank"]).drop_duplicates(["isolate_id", "drug"], keep="last")
     return df[["isolate_id", "drug", "mic"]]
 
 
-def zone_long(ast, ids):
-    """Rows of (isolate, drug, zone mm) for the selected isolates, cleaned and one per isolate and drug."""
+def zone_measurements(ast, ids):
+    """Every zone diameter of the selected isolates, cleaned: (isolate, drug, zone mm), repeats kept."""
     df = ast[ast.isolate_id.isin(ids) & ast.KB.notna() & ast.ANTIBIOTIC.notna()]
     df = df.assign(drug=df.ANTIBIOTIC.str.strip().replace(ANTIBIOTIC_NAMES),
                    zone=pd.to_numeric(df.KB.astype("string").str.strip()
@@ -126,8 +134,13 @@ def zone_long(ast, ids):
     small = df.zone < resistance.ZONE_MIN
     logging.info("zones: dropped %d diameters under %d mm (smaller than the disk)", small.sum(), resistance.ZONE_MIN)
     df = df[~small]
-    df = df.sort_values("zone").drop_duplicates(["isolate_id", "drug"], keep="first")
-    return df.assign(zone=df.zone.astype(int))[["isolate_id", "drug", "zone"]]
+    return df.assign(zone=df.zone.astype(int))[["isolate_id", "drug", "zone"]].reset_index(drop=True)
+
+
+def zone_long(ast, ids):
+    """Rows of (isolate, drug, zone mm) for the selected isolates, one per isolate and drug (the smallest)."""
+    df = zone_measurements(ast, ids)
+    return df.sort_values("zone").drop_duplicates(["isolate_id", "drug"], keep="first")
 
 
 def build_zones(ast, isolates):
@@ -157,6 +170,9 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, default=Path("data/mic-isolates.csv"))
     parser.add_argument("--zones-out", type=Path, default=None,
                         help="also write the Kirby-Bauer zone diameter table here")
+    parser.add_argument("--measurements-out", type=Path, default=None,
+                        help="also write every MIC and zone measurement, repeats kept, here "
+                             "(isolate_id, drug, mic, zone_mm; one row per measurement), for the downloads")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     ast, isolates = _read(args.ast), _read(args.isolates)
@@ -168,6 +184,15 @@ def main(argv=None):
         zones = build_zones(ast, isolates)
         zones.to_csv(args.zones_out, index=False)
         logging.info("wrote %s (%d isolates, %d drugs)", args.zones_out, len(zones), zones.shape[1] - 1)
+    if args.measurements_out:
+        ids = select_isolates(isolates)
+        logging.disable(logging.INFO)  # the same drops were logged above
+        m = mic_measurements(ast, ids).assign(zone_mm=pd.NA)
+        z = zone_measurements(ast, ids).rename(columns={"zone": "zone_mm"}).assign(mic=pd.NA)
+        logging.disable(logging.NOTSET)
+        allm = pd.concat([m, z])[list(resistance.MEASUREMENT_COLUMNS)]
+        allm.to_csv(args.measurements_out, index=False)
+        logging.info("wrote %s (%d MIC and %d zone measurements)", args.measurements_out, len(m), len(z))
 
 
 if __name__ == "__main__":
