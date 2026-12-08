@@ -3,7 +3,7 @@ years,2006-2022
 organisms,Escherichia coli; Staphylococcus aureus; Klebsiella pneumoniae; Streptococcus pneumoniae; Enterococcus faecalis; Group A Streptococcus; Pseudomonas aeruginosa; Group B Streptococcus; Enterococcus faecium; Klebsiella oxytoca; Group G Streptococcus; Candida albicans; Nakaseomyces glabrata; Group C Streptococcus; Other Candida species; Group D Streptococcus
 onsets,Community onset; Hospital-acquired
 patients,22684
-mic_isolates,22396
+mic_isolates,26890
 mic_median_drugs_per_isolate,15.0
-zone_isolates,11121
+zone_isolates,11763
 synthetic,False
