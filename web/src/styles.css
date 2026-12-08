@@ -87,6 +87,12 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
   .sitebar-inner { padding-block: 10px; }
   .site-logo img { height: 52px; }
 }
+/* Phones: www.resistancedb.org's phone header, whose padding is 6% of the
+   screen width and logo 48px tall, up to Squarespace's 767px phone layout. */
+@media (max-width: 767px) {
+  .sitebar-inner { padding-top: 6vw; padding-bottom: 6vw; }
+  .site-logo img { height: 48px; }
+}
 
 /* Header */
 .topbar { border-bottom: 1px solid var(--rule); }
