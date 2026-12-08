@@ -53,7 +53,7 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 
 /* Site bar: the www.resistancedb.org menu (components/SiteBar.tsx), as the
    main site's header on a plain page: white, black Anton links, accent button. */
-.sitebar { --site-accent: hsl(203 100% 27%); position: relative; z-index: 2; background: #fff; color: #000; box-shadow: 0 2px 10px rgb(0 0 0 / 0.12); }
+.sitebar { --site-accent: #005489; position: relative; z-index: 2; background: #fff; color: #000; box-shadow: 0 2px 10px rgb(0 0 0 / 0.12); }
 .sitebar-inner { max-width: 1450px; margin: 0 auto; padding: 18px var(--side); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .site-logo img { display: block; height: 72px; width: auto; }
 .site-nav { display: flex; align-items: center; gap: 8px 28px; flex-wrap: wrap; justify-content: flex-end; }
@@ -75,7 +75,8 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; margin: 0; }
 .site-menu[open] .burger > span:nth-child(2) { transform: scale(0); }
 .site-menu[open] .burger > span:nth-child(3) { width: 28px; transform: translateX(3.5px) rotate(135deg); }
 .site-menu-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: grid; gap: 14px; padding: 18px 20px; background: #fff; border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.18); min-width: 220px; }
-.site-menu-panel .site-button { margin: 4px 0 0; padding: 14px 20px; text-align: center; }
+.site-menu-panel .site-link { justify-self: start; line-height: 1; letter-spacing: 0.0083em; }
+.site-menu-panel .site-button { margin: 4px 0 0; padding: 21px 0; line-height: normal; letter-spacing: 0.01em; border-radius: 12px; text-align: center; white-space: nowrap; }
 /* Embedded in a page of the main site, which has this menu already. */
 .embedded .sitebar { display: none; }
 /* The one width rule for layout: five links and the button either fit on one
