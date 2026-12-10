@@ -1,0 +1,156 @@
+drug,measure,method,measurements
+Amikacin,MIC,VITEK 2,11907
+Amikacin,MIC,MicroScan,33
+Amikacin,MIC,Etest,4
+Amikacin,zone,Disk diffusion,44
+Amoxicillin-clavulanate,MIC,VITEK 2,15034
+Amoxicillin-clavulanate,MIC,Etest,31
+Amoxicillin-clavulanate,zone,Disk diffusion,1216
+Ampicillin,MIC,VITEK 2,19699
+Ampicillin,MIC,MicroScan,40
+Ampicillin,MIC,Etest,206
+Ampicillin,zone,Disk diffusion,99
+Ampicillin-sulbactam,MIC,VITEK 2,29
+Azithromycin,zone,Disk diffusion,1
+Aztreonam,MIC,MicroScan,32
+Aztreonam,MIC,Etest,6
+Aztreonam,zone,Disk diffusion,16
+Cefazolin,MIC,VITEK 2,9532
+Cefazolin,MIC,MicroScan,3
+Cefazolin,MIC,Etest,3
+Cefazolin,zone,Disk diffusion,10534
+Cefepime,MIC,VITEK 2,12051
+Cefepime,MIC,MicroScan,32
+Cefepime,zone,Disk diffusion,8
+Cefiderocol,zone,Disk diffusion,7
+Cefixime,MIC,VITEK 2,3483
+Cefixime,zone,Disk diffusion,10
+Cefotaxime,MIC,VITEK 2,1986
+Cefotaxime,MIC,MicroScan,3
+Cefotaxime,MIC,Etest,1
+Cefotaxime,zone,Disk diffusion,8
+Cefoxitin,MIC,VITEK 2,14895
+Cefoxitin,zone,Disk diffusion,103
+Cefpodoxime,MIC,VITEK 2,140
+Ceftaroline,MIC,MicroScan,181
+Ceftaroline,zone,Disk diffusion,5
+Ceftazidime,MIC,VITEK 2,15759
+Ceftazidime,MIC,MicroScan,35
+Ceftazidime,MIC,Etest,1
+Ceftazidime,zone,Disk diffusion,117
+Ceftazidime-avibactam,MIC,Etest,12
+Ceftobiprole,MIC,Etest,24
+Ceftolozane-tazobactam,MIC,Etest,9
+Ceftriaxone,MIC,VITEK 2,17055
+Ceftriaxone,MIC,MicroScan,13
+Ceftriaxone,MIC,Etest,11
+Ceftriaxone,zone,Disk diffusion,49
+Cefuroxime,MIC,VITEK 2,142
+Cefuroxime,MIC,Etest,2
+Cefuroxime,zone,Disk diffusion,2
+Cephalothin,MIC,VITEK 2,6493
+Cephalothin,zone,Disk diffusion,83
+Chloramphenicol,zone,Disk diffusion,2
+Ciprofloxacin,MIC,VITEK 2,27087
+Ciprofloxacin,MIC,MicroScan,49
+Ciprofloxacin,MIC,Etest,3
+Ciprofloxacin,zone,Disk diffusion,81
+Clindamycin,MIC,VITEK 2,10817
+Clindamycin,MIC,MicroScan,229
+Clindamycin,MIC,Etest,1
+Clindamycin,MIC,Not recorded,1
+Clindamycin,zone,Disk diffusion,828
+Cloxacillin,MIC,VITEK 2,8761
+Cloxacillin,MIC,MicroScan,179
+Cloxacillin,MIC,Etest,52
+Cloxacillin,zone,Disk diffusion,7
+Colistin,MIC,Etest,36
+Colistin,zone,Disk diffusion,34
+Daptomycin,MIC,MicroScan,184
+Daptomycin,MIC,Etest,247
+Doxycycline,MIC,Etest,6
+Doxycycline,zone,Disk diffusion,106
+Ertapenem,MIC,VITEK 2,12963
+Ertapenem,MIC,Etest,7
+Ertapenem,zone,Disk diffusion,140
+Erythromycin,MIC,VITEK 2,10824
+Erythromycin,MIC,MicroScan,229
+Erythromycin,MIC,Etest,2
+Erythromycin,MIC,Not recorded,1
+Erythromycin,zone,Disk diffusion,831
+Fosfomycin,zone,Disk diffusion,97
+Fusidic Acid,MIC,VITEK 2,408
+Fusidic Acid,MIC,Etest,55
+Gentamicin,MIC,VITEK 2,24635
+Gentamicin,MIC,MicroScan,49
+Gentamicin,MIC,Etest,1
+Gentamicin,zone,Disk diffusion,53
+Imipenem,MIC,VITEK 2,2198
+Imipenem,MIC,MicroScan,34
+Imipenem,MIC,Etest,11
+Imipenem,zone,Disk diffusion,762
+Imipenem-relebactam,MIC,Etest,1
+Levofloxacin,MIC,VITEK 2,10150
+Levofloxacin,MIC,MicroScan,22
+Levofloxacin,MIC,Etest,11
+Levofloxacin,zone,Disk diffusion,20
+Linezolid,MIC,VITEK 2,12541
+Linezolid,MIC,MicroScan,182
+Linezolid,MIC,Etest,93
+Linezolid,zone,Disk diffusion,24
+Meropenem,MIC,VITEK 2,13784
+Meropenem,MIC,MicroScan,35
+Meropenem,MIC,Etest,12
+Meropenem,zone,Disk diffusion,51
+Minocycline,zone,Disk diffusion,1
+Moxifloxacin,MIC,VITEK 2,8085
+Moxifloxacin,MIC,MicroScan,18
+Moxifloxacin,MIC,Etest,4
+Mupirocin,MIC,Etest,138
+Nalidixic Acid,MIC,VITEK 2,1913
+Nitrofurantoin,MIC,VITEK 2,685
+Nitrofurantoin,zone,Disk diffusion,1
+Norfloxacin,MIC,VITEK 2,9488
+Norfloxacin,zone,Disk diffusion,38
+Penicillin,MIC,VITEK 2,11250
+Penicillin,MIC,MicroScan,70
+Penicillin,MIC,Etest,811
+Penicillin,MIC,Not recorded,4
+Penicillin,zone,Disk diffusion,19
+Piperacillin,MIC,VITEK 2,1876
+Piperacillin-tazobactam,MIC,VITEK 2,14569
+Piperacillin-tazobactam,MIC,MicroScan,35
+Piperacillin-tazobactam,MIC,Etest,5
+Piperacillin-tazobactam,zone,Disk diffusion,1211
+Plazomicin,MIC,Etest,1
+Quinupristin-dalfopristin,MIC,VITEK 2,11170
+Quinupristin-dalfopristin,MIC,MicroScan,18
+Quinupristin-dalfopristin,MIC,Etest,1
+Quinupristin-dalfopristin,zone,Disk diffusion,13
+Rifampin,MIC,VITEK 2,9513
+Rifampin,MIC,MicroScan,181
+Rifampin,MIC,Etest,3
+Rifampin,zone,Disk diffusion,1
+Tetracycline,MIC,VITEK 2,11904
+Tetracycline,MIC,MicroScan,19
+Tetracycline,MIC,Etest,8
+Tetracycline,zone,Disk diffusion,32
+Ticarcillin-clavulanate,MIC,Etest,4
+Tigecycline,MIC,VITEK 2,6644
+Tigecycline,MIC,MicroScan,16
+Tigecycline,MIC,Etest,106
+Tobramycin,MIC,VITEK 2,15785
+Tobramycin,MIC,MicroScan,33
+Tobramycin,MIC,Etest,1
+Tobramycin,zone,Disk diffusion,44
+Trimethoprim,MIC,VITEK 2,896
+Trimethoprim,zone,Disk diffusion,1
+Trimethoprim-sulfamethoxazole,MIC,VITEK 2,24625
+Trimethoprim-sulfamethoxazole,MIC,MicroScan,182
+Trimethoprim-sulfamethoxazole,MIC,Etest,32
+Trimethoprim-sulfamethoxazole,zone,Disk diffusion,178
+Vancomycin,MIC,VITEK 2,13374
+Vancomycin,MIC,MicroScan,232
+Vancomycin,MIC,Etest,151
+Vancomycin,MIC,Not recorded,1
+Vancomycin,zone,Disk diffusion,96

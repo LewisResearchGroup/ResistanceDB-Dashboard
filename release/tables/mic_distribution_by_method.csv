@@ -1,0 +1,749 @@
+drug,mic,method,isolates
+Amikacin,<=2,VITEK 2,10538
+Amikacin,<=4,MicroScan,9
+Amikacin,<=4,Etest,2
+Amikacin,4,VITEK 2,808
+Amikacin,8,VITEK 2,210
+Amikacin,8,MicroScan,8
+Amikacin,8,Etest,1
+Amikacin,16,VITEK 2,283
+Amikacin,16,MicroScan,4
+Amikacin,32,VITEK 2,15
+Amikacin,32,MicroScan,1
+Amikacin,>32,MicroScan,4
+Amikacin,>32,Etest,1
+Amikacin,>=64,VITEK 2,34
+Amoxicillin-clavulanate,0.032,Etest,1
+Amoxicillin-clavulanate,0.125,Etest,1
+Amoxicillin-clavulanate,0.25,Etest,2
+Amoxicillin-clavulanate,0.38,Etest,1
+Amoxicillin-clavulanate,0.5,Etest,2
+Amoxicillin-clavulanate,0.75,Etest,5
+Amoxicillin-clavulanate,1,Etest,10
+Amoxicillin-clavulanate,1.5,Etest,5
+Amoxicillin-clavulanate,<=2,VITEK 2,6513
+Amoxicillin-clavulanate,2,Etest,1
+Amoxicillin-clavulanate,4,VITEK 2,4212
+Amoxicillin-clavulanate,4,Etest,1
+Amoxicillin-clavulanate,6,Etest,1
+Amoxicillin-clavulanate,<=8,VITEK 2,104
+Amoxicillin-clavulanate,8,VITEK 2,1507
+Amoxicillin-clavulanate,8,Etest,1
+Amoxicillin-clavulanate,16,VITEK 2,1739
+Amoxicillin-clavulanate,>=32,VITEK 2,957
+Ampicillin,<=0.01,Etest,2
+Ampicillin,0.01,Etest,3
+Ampicillin,0.016,Etest,1
+Ampicillin,0.02,Etest,29
+Ampicillin,0.023,Etest,1
+Ampicillin,0.03,Etest,9
+Ampicillin,0.032,Etest,2
+Ampicillin,0.04,Etest,1
+Ampicillin,0.05,Etest,3
+Ampicillin,<0.06,MicroScan,3
+Ampicillin,<=0.06,MicroScan,11
+Ampicillin,0.06,Etest,5
+Ampicillin,0.064,Etest,1
+Ampicillin,0.09,Etest,16
+Ampicillin,0.094,Etest,3
+Ampicillin,<=0.12,VITEK 2,7
+Ampicillin,0.12,MicroScan,17
+Ampicillin,0.12,Etest,8
+Ampicillin,0.125,Etest,3
+Ampicillin,0.19,Etest,1
+Ampicillin,<=0.25,VITEK 2,2039
+Ampicillin,0.25,MicroScan,4
+Ampicillin,0.25,Etest,1
+Ampicillin,0.5,VITEK 2,6
+Ampicillin,0.5,MicroScan,1
+Ampicillin,0.5,Etest,3
+Ampicillin,0.75,Etest,2
+Ampicillin,1,VITEK 2,15
+Ampicillin,1,Etest,2
+Ampicillin,1.5,Etest,3
+Ampicillin,<=2,VITEK 2,5632
+Ampicillin,2,VITEK 2,74
+Ampicillin,2,Etest,25
+Ampicillin,3,Etest,8
+Ampicillin,4,VITEK 2,1139
+Ampicillin,4,Etest,3
+Ampicillin,6,Etest,2
+Ampicillin,8,VITEK 2,752
+Ampicillin,8,Etest,3
+Ampicillin,>8,VITEK 2,3
+Ampicillin,>8,MicroScan,1
+Ampicillin,12,Etest,1
+Ampicillin,16,VITEK 2,1248
+Ampicillin,16,Etest,1
+Ampicillin,>=16,VITEK 2,36
+Ampicillin,>16,VITEK 2,2
+Ampicillin,>16,Etest,1
+Ampicillin,24,Etest,1
+Ampicillin,32,Etest,1
+Ampicillin,>=32,VITEK 2,8706
+Ampicillin,48,Etest,1
+Ampicillin,>=256,Etest,1
+Ampicillin,>256,Etest,5
+Ampicillin-sulbactam,<=4,VITEK 2,22
+Ampicillin-sulbactam,>=32,VITEK 2,7
+Aztreonam,<=4,MicroScan,6
+Aztreonam,6,Etest,1
+Aztreonam,8,MicroScan,9
+Aztreonam,16,MicroScan,7
+Aztreonam,16,Etest,1
+Aztreonam,>16,MicroScan,10
+Aztreonam,>16,Etest,3
+Cefazolin,0.125,Etest,1
+Cefazolin,<=4,VITEK 2,6885
+Cefazolin,4,MicroScan,1
+Cefazolin,<=8,VITEK 2,211
+Cefazolin,<=8,Etest,1
+Cefazolin,8,VITEK 2,202
+Cefazolin,16,VITEK 2,150
+Cefazolin,16,MicroScan,1
+Cefazolin,>16,VITEK 2,1
+Cefazolin,>16,MicroScan,1
+Cefazolin,32,VITEK 2,80
+Cefazolin,>=32,VITEK 2,29
+Cefazolin,>=64,VITEK 2,1972
+Cefepime,<=1,VITEK 2,10330
+Cefepime,<=2,VITEK 2,1
+Cefepime,<=2,MicroScan,4
+Cefepime,2,VITEK 2,845
+Cefepime,<=4,VITEK 2,137
+Cefepime,4,VITEK 2,172
+Cefepime,4,MicroScan,4
+Cefepime,8,VITEK 2,186
+Cefepime,8,MicroScan,3
+Cefepime,16,VITEK 2,42
+Cefepime,16,MicroScan,9
+Cefepime,>16,MicroScan,2
+Cefepime,32,VITEK 2,36
+Cefepime,>=32,VITEK 2,1
+Cefepime,>=64,VITEK 2,285
+Cefixime,<=0.25,VITEK 2,2358
+Cefixime,0.5,VITEK 2,436
+Cefixime,1,VITEK 2,27
+Cefixime,2,VITEK 2,24
+Cefixime,>=4,VITEK 2,638
+Cefotaxime,0.064,Etest,1
+Cefotaxime,<=0.12,VITEK 2,1979
+Cefotaxime,<=0.25,MicroScan,3
+Cefotaxime,0.25,VITEK 2,3
+Cefotaxime,0.5,VITEK 2,1
+Cefotaxime,>=8,VITEK 2,1
+Cefoxitin,<=4,VITEK 2,13009
+Cefoxitin,<=8,VITEK 2,1
+Cefoxitin,8,VITEK 2,746
+Cefoxitin,16,VITEK 2,574
+Cefoxitin,32,VITEK 2,227
+Cefoxitin,>=64,VITEK 2,336
+Cefpodoxime,<=1,VITEK 2,126
+Cefpodoxime,2,VITEK 2,6
+Cefpodoxime,4,VITEK 2,1
+Cefpodoxime,>=8,VITEK 2,7
+Ceftaroline,<=0.5,MicroScan,151
+Ceftaroline,1,MicroScan,28
+Ceftaroline,2,MicroScan,1
+Ceftaroline,>4,MicroScan,1
+Ceftazidime,<=0.12,VITEK 2,2392
+Ceftazidime,0.25,VITEK 2,320
+Ceftazidime,0.5,VITEK 2,174
+Ceftazidime,<=1,VITEK 2,10208
+Ceftazidime,<=1,MicroScan,1
+Ceftazidime,1,VITEK 2,27
+Ceftazidime,2,VITEK 2,349
+Ceftazidime,2,MicroScan,1
+Ceftazidime,4,VITEK 2,791
+Ceftazidime,4,MicroScan,5
+Ceftazidime,<=8,VITEK 2,132
+Ceftazidime,8,VITEK 2,295
+Ceftazidime,8,MicroScan,2
+Ceftazidime,16,VITEK 2,604
+Ceftazidime,16,MicroScan,7
+Ceftazidime,>16,MicroScan,3
+Ceftazidime,32,VITEK 2,190
+Ceftazidime,>=64,VITEK 2,264
+Ceftazidime-avibactam,0.047,Etest,1
+Ceftazidime-avibactam,0.125,Etest,3
+Ceftazidime-avibactam,0.19,Etest,1
+Ceftazidime-avibactam,0.5,Etest,1
+Ceftazidime-avibactam,0.75,Etest,1
+Ceftazidime-avibactam,1.5,Etest,1
+Ceftazidime-avibactam,24,Etest,1
+Ceftazidime-avibactam,32,Etest,1
+Ceftazidime-avibactam,64,Etest,1
+Ceftazidime-avibactam,>=256,Etest,1
+Ceftobiprole,0.5,Etest,1
+Ceftobiprole,1,Etest,9
+Ceftobiprole,1.5,Etest,13
+Ceftobiprole,2,Etest,1
+Ceftolozane-tazobactam,0.19,Etest,1
+Ceftolozane-tazobactam,0.38,Etest,1
+Ceftolozane-tazobactam,1.5,Etest,1
+Ceftolozane-tazobactam,6,Etest,1
+Ceftolozane-tazobactam,8,Etest,1
+Ceftolozane-tazobactam,12,Etest,1
+Ceftolozane-tazobactam,64,Etest,1
+Ceftolozane-tazobactam,>=256,Etest,2
+Ceftriaxone,<=0.016,Etest,2
+Ceftriaxone,0.03,Etest,1
+Ceftriaxone,<=0.12,VITEK 2,1993
+Ceftriaxone,0.125,Etest,1
+Ceftriaxone,0.19,Etest,1
+Ceftriaxone,<=0.25,VITEK 2,2846
+Ceftriaxone,<=0.25,MicroScan,10
+Ceftriaxone,0.25,VITEK 2,49
+Ceftriaxone,0.38,Etest,1
+Ceftriaxone,0.5,VITEK 2,13
+Ceftriaxone,<=1,VITEK 2,9831
+Ceftriaxone,1,VITEK 2,22
+Ceftriaxone,2,VITEK 2,13
+Ceftriaxone,<=4,VITEK 2,1
+Ceftriaxone,4,VITEK 2,24
+Ceftriaxone,4,Etest,1
+Ceftriaxone,<=8,VITEK 2,137
+Ceftriaxone,8,VITEK 2,132
+Ceftriaxone,16,VITEK 2,168
+Ceftriaxone,32,VITEK 2,191
+Ceftriaxone,>=64,VITEK 2,1631
+Cefuroxime,3,Etest,1
+Cefuroxime,<=4,VITEK 2,122
+Cefuroxime,8,VITEK 2,8
+Cefuroxime,8,Etest,1
+Cefuroxime,16,VITEK 2,3
+Cefuroxime,>=32,VITEK 2,9
+Cephalothin,<=2,VITEK 2,1039
+Cephalothin,4,VITEK 2,2332
+Cephalothin,8,VITEK 2,763
+Cephalothin,16,VITEK 2,1189
+Cephalothin,32,VITEK 2,240
+Cephalothin,>=32,VITEK 2,26
+Cephalothin,>=64,VITEK 2,904
+Ciprofloxacin,<=0.06,VITEK 2,2140
+Ciprofloxacin,0.12,VITEK 2,122
+Ciprofloxacin,<=0.25,VITEK 2,8498
+Ciprofloxacin,0.25,VITEK 2,53
+Ciprofloxacin,0.38,Etest,1
+Ciprofloxacin,<=0.5,VITEK 2,7761
+Ciprofloxacin,<=0.5,MicroScan,9
+Ciprofloxacin,0.5,VITEK 2,790
+Ciprofloxacin,<=1,VITEK 2,3
+Ciprofloxacin,<=1,MicroScan,4
+Ciprofloxacin,1,VITEK 2,1106
+Ciprofloxacin,1,MicroScan,1
+Ciprofloxacin,2,VITEK 2,226
+Ciprofloxacin,2,MicroScan,1
+Ciprofloxacin,>2,VITEK 2,1
+Ciprofloxacin,>2,MicroScan,18
+Ciprofloxacin,4,VITEK 2,168
+Ciprofloxacin,>=4,VITEK 2,3604
+Ciprofloxacin,>4,VITEK 2,1
+Ciprofloxacin,>=8,VITEK 2,2597
+Ciprofloxacin,12,Etest,1
+Clindamycin,<0.06,MicroScan,8
+Clindamycin,<=0.06,MicroScan,29
+Clindamycin,0.06,MicroScan,1
+Clindamycin,0.12,MicroScan,1
+Clindamycin,0.12,Not recorded,1
+Clindamycin,<=0.25,VITEK 2,9862
+Clindamycin,<=0.25,MicroScan,136
+Clindamycin,<=0.5,VITEK 2,91
+Clindamycin,0.5,VITEK 2,18
+Clindamycin,0.5,MicroScan,3
+Clindamycin,>=0.5,MicroScan,1
+Clindamycin,>0.5,MicroScan,5
+Clindamycin,1,MicroScan,1
+Clindamycin,1,Etest,1
+Clindamycin,>=1,VITEK 2,269
+Clindamycin,2,VITEK 2,2
+Clindamycin,2,MicroScan,1
+Clindamycin,>2,VITEK 2,1
+Clindamycin,4,VITEK 2,6
+Clindamycin,>4,MicroScan,11
+Clindamycin,>=8,VITEK 2,563
+Cloxacillin,<=0.25,VITEK 2,3241
+Cloxacillin,<=0.25,MicroScan,1
+Cloxacillin,0.38,Etest,3
+Cloxacillin,0.5,VITEK 2,3634
+Cloxacillin,0.5,Etest,4
+Cloxacillin,0.75,Etest,7
+Cloxacillin,1,VITEK 2,152
+Cloxacillin,1,Etest,2
+Cloxacillin,1.5,Etest,3
+Cloxacillin,2,VITEK 2,85
+Cloxacillin,2,MicroScan,1
+Cloxacillin,2,Etest,2
+Cloxacillin,>2,VITEK 2,4
+Cloxacillin,>2,MicroScan,147
+Cloxacillin,4,VITEK 2,4
+Cloxacillin,4,Etest,1
+Cloxacillin,>=4,VITEK 2,1607
+Cloxacillin,>=8,VITEK 2,14
+Cloxacillin,32,Etest,1
+Colistin,0.094,Etest,1
+Colistin,0.125,Etest,9
+Colistin,0.19,Etest,2
+Colistin,<=0.25,Etest,12
+Colistin,0.25,Etest,2
+Colistin,0.5,Etest,2
+Colistin,1,Etest,3
+Colistin,2,Etest,3
+Colistin,>4,Etest,2
+Daptomycin,<=0.016,Etest,1
+Daptomycin,0.047,Etest,1
+Daptomycin,0.06,Etest,3
+Daptomycin,0.064,Etest,2
+Daptomycin,0.09,Etest,3
+Daptomycin,0.094,Etest,3
+Daptomycin,0.12,Etest,1
+Daptomycin,0.125,Etest,12
+Daptomycin,0.19,Etest,22
+Daptomycin,<=0.25,MicroScan,80
+Daptomycin,<=0.25,Etest,1
+Daptomycin,0.25,Etest,14
+Daptomycin,0.38,Etest,14
+Daptomycin,0.5,MicroScan,89
+Daptomycin,0.5,Etest,43
+Daptomycin,0.75,Etest,10
+Daptomycin,1,MicroScan,8
+Daptomycin,1,Etest,30
+Daptomycin,1.5,Etest,19
+Daptomycin,2,MicroScan,7
+Daptomycin,2,Etest,38
+Daptomycin,3,Etest,5
+Daptomycin,4,Etest,15
+Daptomycin,6,Etest,2
+Daptomycin,8,Etest,2
+Daptomycin,32,Etest,1
+Doxycycline,0.125,Etest,1
+Doxycycline,0.19,Etest,1
+Doxycycline,8,Etest,2
+Doxycycline,12,Etest,1
+Doxycycline,24,Etest,1
+Ertapenem,<=0.12,VITEK 2,3469
+Ertapenem,0.25,VITEK 2,23
+Ertapenem,0.25,Etest,1
+Ertapenem,<=0.5,VITEK 2,9418
+Ertapenem,1,VITEK 2,10
+Ertapenem,2,VITEK 2,8
+Ertapenem,4,VITEK 2,7
+Ertapenem,4,Etest,1
+Ertapenem,>=8,VITEK 2,26
+Ertapenem,32,Etest,1
+Ertapenem,>32,Etest,1
+Erythromycin,<0.06,MicroScan,6
+Erythromycin,<=0.06,MicroScan,17
+Erythromycin,0.06,MicroScan,2
+Erythromycin,0.06,Not recorded,1
+Erythromycin,0.064,Etest,1
+Erythromycin,<=0.12,VITEK 2,1549
+Erythromycin,0.12,MicroScan,1
+Erythromycin,<=0.25,VITEK 2,5906
+Erythromycin,<=0.25,MicroScan,44
+Erythromycin,0.25,VITEK 2,3
+Erythromycin,<=0.5,VITEK 2,76
+Erythromycin,0.5,VITEK 2,311
+Erythromycin,0.5,MicroScan,1
+Erythromycin,>=0.5,MicroScan,2
+Erythromycin,>0.5,MicroScan,16
+Erythromycin,1,VITEK 2,281
+Erythromycin,1,MicroScan,1
+Erythromycin,2,VITEK 2,156
+Erythromycin,4,VITEK 2,170
+Erythromycin,4,MicroScan,1
+Erythromycin,>4,MicroScan,105
+Erythromycin,>=8,VITEK 2,2368
+Erythromycin,>256,Etest,1
+Fusidic Acid,0.04,Etest,1
+Fusidic Acid,0.05,Etest,1
+Fusidic Acid,0.06,Etest,3
+Fusidic Acid,0.064,Etest,1
+Fusidic Acid,0.09,Etest,5
+Fusidic Acid,0.094,Etest,2
+Fusidic Acid,0.12,Etest,8
+Fusidic Acid,0.125,Etest,12
+Fusidic Acid,0.19,Etest,13
+Fusidic Acid,0.25,Etest,5
+Fusidic Acid,0.38,Etest,1
+Fusidic Acid,<=0.5,VITEK 2,397
+Fusidic Acid,0.5,Etest,1
+Fusidic Acid,1,VITEK 2,1
+Fusidic Acid,1.5,Etest,1
+Fusidic Acid,3,Etest,1
+Fusidic Acid,4,VITEK 2,3
+Fusidic Acid,8,VITEK 2,1
+Fusidic Acid,16,VITEK 2,3
+Fusidic Acid,>=32,VITEK 2,2
+Gentamicin,<=0.5,VITEK 2,8594
+Gentamicin,<=1,VITEK 2,13470
+Gentamicin,<=1,MicroScan,19
+Gentamicin,1,VITEK 2,81
+Gentamicin,<=2,VITEK 2,94
+Gentamicin,2,VITEK 2,294
+Gentamicin,2,MicroScan,6
+Gentamicin,4,VITEK 2,158
+Gentamicin,4,MicroScan,9
+Gentamicin,8,VITEK 2,94
+Gentamicin,8,MicroScan,2
+Gentamicin,>8,VITEK 2,1
+Gentamicin,>8,MicroScan,3
+Gentamicin,>=16,VITEK 2,1824
+Gentamicin,48,Etest,1
+Imipenem,<=0.25,VITEK 2,22
+Imipenem,0.25,Etest,1
+Imipenem,0.5,VITEK 2,4
+Imipenem,0.75,Etest,2
+Imipenem,<=1,VITEK 2,1823
+Imipenem,<=1,MicroScan,5
+Imipenem,1,VITEK 2,79
+Imipenem,1,MicroScan,1
+Imipenem,1,Etest,4
+Imipenem,2,VITEK 2,108
+Imipenem,2,MicroScan,2
+Imipenem,2,Etest,1
+Imipenem,<=4,VITEK 2,131
+Imipenem,<=4,Etest,3
+Imipenem,4,VITEK 2,2
+Imipenem,4,MicroScan,1
+Imipenem,8,VITEK 2,4
+Imipenem,8,MicroScan,6
+Imipenem,>8,MicroScan,19
+Imipenem,>=16,VITEK 2,25
+Imipenem-relebactam,4,Etest,1
+Levofloxacin,<=0.12,VITEK 2,3343
+Levofloxacin,<=0.25,VITEK 2,59
+Levofloxacin,0.25,VITEK 2,3218
+Levofloxacin,0.25,Etest,1
+Levofloxacin,<=0.5,VITEK 2,2
+Levofloxacin,<=0.5,MicroScan,4
+Levofloxacin,0.5,VITEK 2,734
+Levofloxacin,0.5,Etest,3
+Levofloxacin,1,VITEK 2,628
+Levofloxacin,1,MicroScan,1
+Levofloxacin,1,Etest,3
+Levofloxacin,2,VITEK 2,107
+Levofloxacin,2,Etest,2
+Levofloxacin,4,VITEK 2,910
+Levofloxacin,4,MicroScan,3
+Levofloxacin,4,Etest,1
+Levofloxacin,>4,VITEK 2,2
+Levofloxacin,>4,MicroScan,11
+Levofloxacin,>=8,VITEK 2,1123
+Levofloxacin,>=16,VITEK 2,19
+Levofloxacin,>=32,Etest,1
+Linezolid,<=0.5,VITEK 2,7
+Linezolid,<=0.5,MicroScan,4
+Linezolid,0.5,Etest,1
+Linezolid,1,VITEK 2,769
+Linezolid,1,MicroScan,63
+Linezolid,1,Etest,3
+Linezolid,1.5,Etest,2
+Linezolid,<=2,VITEK 2,1342
+Linezolid,<=2,Etest,1
+Linezolid,2,VITEK 2,10049
+Linezolid,2,MicroScan,81
+Linezolid,2,Etest,3
+Linezolid,3,Etest,2
+Linezolid,4,VITEK 2,342
+Linezolid,4,MicroScan,7
+Linezolid,>4,VITEK 2,1
+Linezolid,>=8,VITEK 2,19
+Meropenem,<=0.06,MicroScan,1
+Meropenem,0.125,Etest,1
+Meropenem,<=0.25,VITEK 2,13365
+Meropenem,0.38,Etest,1
+Meropenem,0.5,VITEK 2,141
+Meropenem,0.75,Etest,1
+Meropenem,<=1,VITEK 2,2
+Meropenem,<=1,MicroScan,2
+Meropenem,1,VITEK 2,166
+Meropenem,2,VITEK 2,22
+Meropenem,2,MicroScan,1
+Meropenem,3,Etest,1
+Meropenem,4,VITEK 2,21
+Meropenem,4,MicroScan,3
+Meropenem,4,Etest,3
+Meropenem,6,Etest,1
+Meropenem,8,VITEK 2,12
+Meropenem,8,MicroScan,3
+Meropenem,>8,MicroScan,7
+Meropenem,>=16,VITEK 2,43
+Meropenem,32,Etest,1
+Meropenem,>=32,Etest,1
+Moxifloxacin,<=0.06,VITEK 2,1
+Moxifloxacin,0.12,VITEK 2,477
+Moxifloxacin,0.19,Etest,2
+Moxifloxacin,<=0.25,VITEK 2,5985
+Moxifloxacin,<=0.25,MicroScan,1
+Moxifloxacin,0.25,VITEK 2,244
+Moxifloxacin,0.25,Etest,1
+Moxifloxacin,0.5,VITEK 2,10
+Moxifloxacin,0.5,MicroScan,2
+Moxifloxacin,1,VITEK 2,255
+Moxifloxacin,1,MicroScan,1
+Moxifloxacin,1.5,Etest,1
+Moxifloxacin,2,VITEK 2,583
+Moxifloxacin,2,MicroScan,5
+Moxifloxacin,4,VITEK 2,372
+Moxifloxacin,4,MicroScan,3
+Moxifloxacin,>=4,VITEK 2,8
+Moxifloxacin,>4,MicroScan,2
+Moxifloxacin,>=8,VITEK 2,146
+Mupirocin,0.06,Etest,2
+Mupirocin,0.09,Etest,7
+Mupirocin,0.12,Etest,6
+Mupirocin,0.125,Etest,13
+Mupirocin,0.19,Etest,38
+Mupirocin,0.25,Etest,38
+Mupirocin,0.38,Etest,12
+Mupirocin,0.5,Etest,3
+Mupirocin,0.75,Etest,1
+Mupirocin,6,Etest,2
+Mupirocin,8,Etest,2
+Mupirocin,12,Etest,2
+Mupirocin,16,Etest,2
+Mupirocin,24,Etest,3
+Mupirocin,32,Etest,1
+Mupirocin,384,Etest,1
+Mupirocin,>1024,Etest,5
+Nalidixic Acid,<=2,VITEK 2,1134
+Nalidixic Acid,4,VITEK 2,128
+Nalidixic Acid,8,VITEK 2,24
+Nalidixic Acid,16,VITEK 2,23
+Nalidixic Acid,>=32,VITEK 2,604
+Nitrofurantoin,<=16,VITEK 2,392
+Nitrofurantoin,<=32,VITEK 2,178
+Nitrofurantoin,32,VITEK 2,48
+Nitrofurantoin,64,VITEK 2,47
+Nitrofurantoin,128,VITEK 2,11
+Nitrofurantoin,>=128,VITEK 2,8
+Norfloxacin,<=0.5,VITEK 2,6277
+Norfloxacin,1,VITEK 2,146
+Norfloxacin,2,VITEK 2,827
+Norfloxacin,<=4,VITEK 2,116
+Norfloxacin,4,VITEK 2,22
+Norfloxacin,8,VITEK 2,111
+Norfloxacin,>=16,VITEK 2,1985
+Penicillin,<0.01,Etest,32
+Penicillin,<=0.01,Etest,62
+Penicillin,0.01,Etest,49
+Penicillin,<=0.016,Etest,190
+Penicillin,0.02,VITEK 2,1
+Penicillin,0.02,Etest,152
+Penicillin,0.02,Not recorded,3
+Penicillin,0.023,Etest,23
+Penicillin,<0.03,MicroScan,1
+Penicillin,<0.03,Etest,1
+Penicillin,<=0.03,VITEK 2,343
+Penicillin,<=0.03,MicroScan,6
+Penicillin,<=0.03,Etest,6
+Penicillin,0.03,MicroScan,1
+Penicillin,0.03,Etest,17
+Penicillin,0.03,Not recorded,1
+Penicillin,0.032,Etest,9
+Penicillin,0.04,Etest,12
+Penicillin,0.047,Etest,43
+Penicillin,0.05,Etest,33
+Penicillin,<0.06,MicroScan,1
+Penicillin,<0.06,Etest,1
+Penicillin,<=0.06,VITEK 2,1872
+Penicillin,0.06,VITEK 2,1023
+Penicillin,0.06,MicroScan,29
+Penicillin,0.06,Etest,86
+Penicillin,0.064,Etest,54
+Penicillin,0.09,Etest,21
+Penicillin,0.094,Etest,11
+Penicillin,<=0.12,VITEK 2,16
+Penicillin,<=0.12,Etest,1
+Penicillin,0.12,VITEK 2,948
+Penicillin,0.12,MicroScan,7
+Penicillin,0.125,Etest,2
+Penicillin,0.19,Etest,1
+Penicillin,0.25,VITEK 2,335
+Penicillin,0.25,MicroScan,2
+Penicillin,0.5,VITEK 2,7
+Penicillin,0.5,MicroScan,1
+Penicillin,>=0.5,VITEK 2,6201
+Penicillin,1,VITEK 2,19
+Penicillin,2,VITEK 2,104
+Penicillin,3,Etest,1
+Penicillin,4,VITEK 2,101
+Penicillin,8,VITEK 2,69
+Penicillin,8,MicroScan,4
+Penicillin,>8,VITEK 2,4
+Penicillin,>8,MicroScan,10
+Penicillin,16,VITEK 2,9
+Penicillin,>=16,VITEK 2,94
+Penicillin,>16,VITEK 2,1
+Penicillin,32,VITEK 2,17
+Penicillin,>=64,VITEK 2,80
+Piperacillin,<=4,VITEK 2,1117
+Piperacillin,8,VITEK 2,191
+Piperacillin,16,VITEK 2,148
+Piperacillin,32,VITEK 2,161
+Piperacillin,64,VITEK 2,31
+Piperacillin,>=128,VITEK 2,228
+Piperacillin-tazobactam,0.75,Etest,1
+Piperacillin-tazobactam,<=4,VITEK 2,12422
+Piperacillin-tazobactam,<=8,VITEK 2,131
+Piperacillin-tazobactam,<=8,MicroScan,6
+Piperacillin-tazobactam,8,VITEK 2,1201
+Piperacillin-tazobactam,16,VITEK 2,273
+Piperacillin-tazobactam,16,MicroScan,8
+Piperacillin-tazobactam,32,VITEK 2,69
+Piperacillin-tazobactam,32,MicroScan,7
+Piperacillin-tazobactam,64,VITEK 2,184
+Piperacillin-tazobactam,64,MicroScan,5
+Piperacillin-tazobactam,>64,MicroScan,1
+Piperacillin-tazobactam,>=128,VITEK 2,282
+Plazomicin,64,Etest,1
+Quinupristin-dalfopristin,<=0.25,VITEK 2,7048
+Quinupristin-dalfopristin,<=0.25,MicroScan,10
+Quinupristin-dalfopristin,0.5,VITEK 2,2310
+Quinupristin-dalfopristin,0.5,MicroScan,2
+Quinupristin-dalfopristin,1,VITEK 2,352
+Quinupristin-dalfopristin,1,MicroScan,1
+Quinupristin-dalfopristin,2,VITEK 2,210
+Quinupristin-dalfopristin,>2,VITEK 2,1
+Quinupristin-dalfopristin,4,VITEK 2,688
+Quinupristin-dalfopristin,4,Etest,1
+Quinupristin-dalfopristin,8,VITEK 2,482
+Quinupristin-dalfopristin,>=16,VITEK 2,76
+Rifampin,<=0.06,VITEK 2,580
+Rifampin,0.12,VITEK 2,119
+Rifampin,0.25,VITEK 2,36
+Rifampin,<=0.5,VITEK 2,8593
+Rifampin,<=1,VITEK 2,101
+Rifampin,<=1,MicroScan,174
+Rifampin,1,VITEK 2,5
+Rifampin,1,Etest,1
+Rifampin,2,VITEK 2,8
+Rifampin,2,MicroScan,3
+Rifampin,>2,MicroScan,3
+Rifampin,4,VITEK 2,3
+Rifampin,4,Etest,1
+Rifampin,>=4,VITEK 2,2
+Rifampin,16,VITEK 2,1
+Rifampin,24,Etest,1
+Rifampin,>=32,VITEK 2,32
+Tetracycline,<=0.25,VITEK 2,283
+Tetracycline,0.25,Etest,1
+Tetracycline,0.5,VITEK 2,30
+Tetracycline,0.5,MicroScan,1
+Tetracycline,<=1,VITEK 2,9346
+Tetracycline,1,VITEK 2,6
+Tetracycline,1.5,Etest,1
+Tetracycline,<=2,MicroScan,18
+Tetracycline,2,VITEK 2,108
+Tetracycline,3,Etest,1
+Tetracycline,4,VITEK 2,9
+Tetracycline,4,Etest,1
+Tetracycline,8,VITEK 2,5
+Tetracycline,>8,VITEK 2,2
+Tetracycline,>8,Etest,2
+Tetracycline,>=16,VITEK 2,2107
+Tetracycline,96,Etest,1
+Tetracycline,>256,Etest,1
+Ticarcillin-clavulanate,1.5,Etest,1
+Ticarcillin-clavulanate,2,Etest,2
+Ticarcillin-clavulanate,>=256,Etest,1
+Tigecycline,0.047,Etest,8
+Tigecycline,<=0.06,VITEK 2,713
+Tigecycline,0.06,Etest,1
+Tigecycline,0.064,Etest,13
+Tigecycline,0.09,Etest,2
+Tigecycline,0.094,Etest,11
+Tigecycline,<=0.12,VITEK 2,5781
+Tigecycline,<=0.12,MicroScan,5
+Tigecycline,0.12,VITEK 2,15
+Tigecycline,0.12,MicroScan,5
+Tigecycline,0.125,Etest,8
+Tigecycline,0.19,Etest,8
+Tigecycline,<=0.25,Etest,6
+Tigecycline,0.25,VITEK 2,118
+Tigecycline,0.25,MicroScan,2
+Tigecycline,0.25,Etest,12
+Tigecycline,0.38,Etest,6
+Tigecycline,0.5,VITEK 2,10
+Tigecycline,0.5,Etest,5
+Tigecycline,<=0.6,Etest,1
+Tigecycline,0.75,Etest,4
+Tigecycline,<1,Etest,1
+Tigecycline,1,VITEK 2,2
+Tigecycline,1,Etest,12
+Tigecycline,1.5,Etest,4
+Tigecycline,<=2,Etest,1
+Tigecycline,2,Etest,2
+Tigecycline,96,Etest,1
+Tobramycin,<=0.5,VITEK 2,113
+Tobramycin,<=1,VITEK 2,13438
+Tobramycin,<=1,MicroScan,9
+Tobramycin,1,VITEK 2,17
+Tobramycin,2,VITEK 2,106
+Tobramycin,2,MicroScan,2
+Tobramycin,4,VITEK 2,154
+Tobramycin,8,VITEK 2,1069
+Tobramycin,>8,VITEK 2,1
+Tobramycin,>8,MicroScan,6
+Tobramycin,>=16,VITEK 2,877
+Tobramycin,96,Etest,1
+Trimethoprim,<=0.5,VITEK 2,625
+Trimethoprim,1,VITEK 2,9
+Trimethoprim,2,VITEK 2,4
+Trimethoprim,8,VITEK 2,9
+Trimethoprim,>=16,VITEK 2,249
+Trimethoprim-sulfamethoxazole,<=0.5,VITEK 2,4
+Trimethoprim-sulfamethoxazole,<=0.5,MicroScan,144
+Trimethoprim-sulfamethoxazole,1,MicroScan,3
+Trimethoprim-sulfamethoxazole,1.5,Etest,1
+Trimethoprim-sulfamethoxazole,2,MicroScan,1
+Trimethoprim-sulfamethoxazole,>2,VITEK 2,1
+Trimethoprim-sulfamethoxazole,>2,MicroScan,3
+Trimethoprim-sulfamethoxazole,3,Etest,1
+Trimethoprim-sulfamethoxazole,<=10,VITEK 2,9270
+Trimethoprim-sulfamethoxazole,<=20,VITEK 2,10808
+Trimethoprim-sulfamethoxazole,20,VITEK 2,21
+Trimethoprim-sulfamethoxazole,>32,Etest,1
+Trimethoprim-sulfamethoxazole,40,VITEK 2,90
+Trimethoprim-sulfamethoxazole,80,VITEK 2,103
+Trimethoprim-sulfamethoxazole,160,VITEK 2,98
+Trimethoprim-sulfamethoxazole,>=320,VITEK 2,4224
+Vancomycin,<=0.12,VITEK 2,399
+Vancomycin,<=0.12,MicroScan,1
+Vancomycin,0.19,Etest,6
+Vancomycin,<=0.25,MicroScan,2
+Vancomycin,0.25,VITEK 2,303
+Vancomycin,0.25,MicroScan,2
+Vancomycin,0.25,Etest,6
+Vancomycin,0.38,Etest,6
+Vancomycin,<0.5,VITEK 2,1
+Vancomycin,<=0.5,VITEK 2,3834
+Vancomycin,0.5,VITEK 2,1315
+Vancomycin,0.5,MicroScan,79
+Vancomycin,0.5,Etest,9
+Vancomycin,0.5,Not recorded,1
+Vancomycin,0.75,Etest,4
+Vancomycin,<=1,VITEK 2,1218
+Vancomycin,1,VITEK 2,5561
+Vancomycin,1,MicroScan,119
+Vancomycin,1,Etest,18
+Vancomycin,1.5,Etest,20
+Vancomycin,<=2,VITEK 2,5
+Vancomycin,<=2,MicroScan,1
+Vancomycin,<=2,Etest,6
+Vancomycin,2,VITEK 2,428
+Vancomycin,2,MicroScan,6
+Vancomycin,2,Etest,14
+Vancomycin,3,Etest,1
+Vancomycin,4,VITEK 2,1
+Vancomycin,8,VITEK 2,2
+Vancomycin,>=8,VITEK 2,1
+Vancomycin,>16,VITEK 2,2
+Vancomycin,>=32,VITEK 2,214
+Vancomycin,48,Etest,2
+Vancomycin,64,Etest,1
+Vancomycin,96,Etest,1
+Vancomycin,128,Etest,1
+Vancomycin,>=256,Etest,37
+Vancomycin,>256,Etest,2
