@@ -25,6 +25,41 @@ function inRange(v: number | null, length: number): number | null {
   return v !== null && v >= 0 && v < length ? v : null;
 }
 
+/**
+ * The drug list of the release that wrote `drug` as a position (2026-12-08,
+ * commit 72c260f). Links now name the drug; a number from an older link is read
+ * against this list so a bookmark still opens the drug it was made for.
+ */
+const NUMBERED_DRUGS = [
+  'Amikacin', 'Amoxicillin-clavulanate', 'Ampicillin', 'Ampicillin-sulbactam', 'Azithromycin',
+  'Aztreonam', 'Cefazolin', 'Cefepime', 'Cefiderocol', 'Cefixime', 'Cefotaxime', 'Cefoxitin',
+  'Cefpodoxime', 'Ceftaroline', 'Ceftazidime', 'Ceftazidime-avibactam', 'Ceftobiprole',
+  'Ceftolozane-tazobactam', 'Ceftriaxone', 'Cefuroxime', 'Cephalothin', 'Ciprofloxacin',
+  'Clindamycin', 'Cloxacillin', 'Colistin', 'Daptomycin', 'Doxycycline', 'Ertapenem',
+  'Erythromycin', 'Fosfomycin', 'Fusidic Acid', 'Gentamicin', 'Imipenem', 'Imipenem-relebactam',
+  'Levofloxacin', 'Linezolid', 'Meropenem', 'Minocycline', 'Moxifloxacin', 'Mupirocin',
+  'Nalidixic Acid', 'Nitrofurantoin', 'Norfloxacin', 'Penicillin', 'Piperacillin',
+  'Piperacillin-tazobactam', 'Quinupristin-dalfopristin', 'Rifampin', 'Tetracycline',
+  'Ticarcillin-clavulanate', 'Tigecycline', 'Tobramycin', 'Trimethoprim',
+  'Trimethoprim-sulfamethoxazole', 'Vancomycin',
+];
+
+/** A drug's name in links: its download file without folder or extension (mic/fusidic-acid.csv -> fusidic-acid). */
+export function drugKey(file: string): string {
+  return file.replace(/^.*\//, '').replace(/\.csv$/, '');
+}
+
+/** Index into `drugs` for a link's `drug` value: a name, or a position in NUMBERED_DRUGS. */
+function readDrug(v: string | null, drugs: { name: string; file: string }[]): number | null {
+  if (v === null || v === '') return null;
+  const byKey = drugs.findIndex((d) => drugKey(d.file) === v);
+  if (byKey >= 0) return byKey;
+  const n = int(v);
+  const name = n !== null ? NUMBERED_DRUGS[n] : undefined;
+  const byName = name === undefined ? -1 : drugs.findIndex((d) => d.name === name);
+  return byName >= 0 ? byName : null;
+}
+
 /** Read the view from the query string, ignoring anything invalid. */
 export function readView(d: Dataset, search: string): ViewState {
   const q = new URLSearchParams(search);
@@ -46,7 +81,7 @@ export function readView(d: Dataset, search: string): ViewState {
       sex: inRange(int(q.get('sex')), d.meta.sexes.length),
       age: inRange(int(q.get('age')), d.meta.ageBands.length),
     },
-    drug: inRange(int(q.get('drug')), d.resistance?.drugs.length ?? 0),
+    drug: readDrug(q.get('drug'), d.resistance?.drugs ?? []),
   };
 }
 
@@ -62,7 +97,8 @@ export function writeView(d: Dataset, v: ViewState): string {
   if (f.onset !== null) q.set('onset', String(f.onset));
   if (f.sex !== null) q.set('sex', String(f.sex));
   if (f.age !== null) q.set('age', String(f.age));
-  if (v.drug !== null) q.set('drug', String(v.drug));
+  const drug = v.drug === null ? undefined : d.resistance?.drugs[v.drug];
+  if (drug) q.set('drug', drugKey(drug.file));
   const s = q.toString();
   return s ? `?${s}` : '';
 }
