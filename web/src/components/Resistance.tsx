@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import type { Dataset, MicDrug } from '../types';
 import { ChartFrame, tooltipAt } from './charts';
-import { countAxis, micBars, RARE, zoneBars } from '../lib/mic';
+import { barShare, countAxis, micBars, RARE, zoneBars } from '../lib/mic';
 
 interface Props {
   data: Dataset;
@@ -79,6 +79,7 @@ export function Resistance({ data, selected, onSelect }: Props) {
                 <p className="num block-caption">
                   MIC distribution of {drug.tested.toLocaleString('en-CA')} isolates, in mg/L.
                 </p>
+                <Methods counts={drug.methods?.mic} keyed={!!drug.distMethods?.length} />
                 <MicChart drug={drug} />
               </>
             ) : (
@@ -86,6 +87,7 @@ export function Resistance({ data, selected, onSelect }: Props) {
                 <p className="num block-caption">
                   Kirby-Bauer zone diameters of {(drug.zoneTested ?? 0).toLocaleString('en-CA')} isolates, in mm.
                 </p>
+                <Methods counts={drug.methods?.zone} />
                 <ZoneChart drug={drug} />
               </>
             )}
@@ -128,6 +130,42 @@ export function Resistance({ data, selected, onSelect }: Props) {
 }
 
 type Measure = 'mic' | 'zone';
+
+/** Each method's colour in the MIC chart (styles.css), in pipeline/resistance.py METHODS order. */
+/** The drug whose VITEK 2 MICs are on a summed scale (pipeline/resistance.py SUMMED_DRUG). */
+const SUMMED_DRUG = 'Trimethoprim-sulfamethoxazole';
+
+const METHOD_COLOR: Record<string, string> = {
+  'VITEK 2': 'var(--m-vitek)', MicroScan: 'var(--m-microscan)', Etest: 'var(--m-etest)',
+  'Disk diffusion': 'var(--accent)', 'Not recorded': 'var(--m-none)',
+};
+const METHOD_ORDER = Object.keys(METHOD_COLOR);
+const byOrder = (a: [string, number], b: [string, number]) => METHOD_ORDER.indexOf(a[0]) - METHOD_ORDER.indexOf(b[0]);
+
+/**
+ * How the selected drug's measurements were made: each method and its count,
+ * in the order given. `keyed`: the chart is coloured by method, so each method
+ * shows its colour and the line is the chart's legend.
+ */
+function Methods({ counts, keyed = false }: { counts?: [string, number][]; keyed?: boolean }) {
+  if (!counts || !counts.length) return null;
+  const total = counts.reduce((sum, [, n]) => sum + n, 0);
+  return (
+    <p className={`footnote num mic-methods${keyed ? ' mic-methods-keyed' : ''}`}>
+      {total.toLocaleString('en-CA')} measurement{total === 1 ? '' : 's'}, by method:{' '}
+      {counts.map(([m, n], i) => (
+        // The separator outside the method, so a long line wraps between methods.
+        <Fragment key={m}>
+          {i > 0 && ' · '}
+          <span>
+            {keyed && <i style={{ background: METHOD_COLOR[m] }} aria-hidden="true" />}
+            {m} {n.toLocaleString('en-CA')}
+          </span>
+        </Fragment>
+      ))}
+    </p>
+  );
+}
 
 function Download({ data, drug }: { data: Dataset; drug: MicDrug }) {
   // A synthetic file says so in its name, so it is not mistaken for real data.
@@ -209,13 +247,12 @@ function ZoneChart({ drug }: { drug: MicDrug }) {
  */
 function MicChart({ drug }: { drug: MicDrug }) {
   const [hover, setHover] = useState<number | null>(null);
-  const bars = useMemo(() => micBars(drug.dist), [drug]);
+  const bars = useMemo(() => micBars(drug.dist, RARE, drug.distMethods ?? []), [drug]);
   const n = bars.length;
   const axis = countAxis(Math.max(...bars.map((b) => b.count)));
-  let run = 0;
-  const cum = bars.map((b) => (run += b.count) / drug.tested);
   const grouped = bars.some((b) => b.reported.length > 1);
   const h = hover === null ? null : bars[hover];
+  const hs = h && barShare(drug.dist, h);
 
   return (
     <>
@@ -225,21 +262,38 @@ function MicChart({ drug }: { drug: MicDrug }) {
         <ChartFrame
           verticalX
           height={260}
-          label={`Bar chart of isolates by MIC for ${drug.name}: ${bars.map((b) => `${b.label} ${b.count}`).join(', ')}.`}
+          label={`Bar chart of isolates by MIC for ${drug.name}: ${bars.map((b) => `${b.label} ${b.count}${
+            b.byMethod.length ? ` (${[...b.byMethod].sort(byOrder).map(([m, k]) => `${m} ${k}`).join(', ')})` : ''}`).join(', ')}.`}
           yTicks={axis.ticks.map((v) => ({ label: v.toLocaleString('en-CA'), frac: v / axis.top }))}
           xTicks={bars.map((b, i) => ({ label: b.label, frac: (i + 0.5) / n }))}
           overlay={(
             <div className="mic-bars" onPointerLeave={() => setHover(null)}>
               {bars.map((b, i) => (
                 <div key={b.label} className="mic-slot" onPointerEnter={() => setHover(i)}>
-                  <div className={`mic-bar${hover === i ? ' mic-bar-hover' : ''}`} style={{ height: `${(b.count / axis.top) * 100}%` }} />
+                  {b.byMethod.length ? (
+                    // Stacked by method, bottom up in METHODS order.
+                    <div className={`mic-bar mic-stack${hover === i ? ' mic-stack-hover' : ''}`}
+                      style={{ height: `${(b.count / axis.top) * 100}%` }}>
+                      {[...b.byMethod].sort(byOrder).map(([m, k]) => (
+                        <div key={m} className="mic-seg" style={{ height: `${(100 * k) / b.count}%`, background: METHOD_COLOR[m] }} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className={`mic-bar${hover === i ? ' mic-bar-hover' : ''}`} style={{ height: `${(b.count / axis.top) * 100}%` }} />
+                  )}
                 </div>
               ))}
               {h && (
                 <div className="tooltip num" style={tooltipAt((hover! + 0.5) / n)}>
                   <strong>{h.label} mg/L</strong>
                   <span>{h.count.toLocaleString('en-CA')} isolates ({((100 * h.count) / drug.tested).toFixed(1)}%)</span>
-                  <span>At or below: {(100 * cum[hover!]).toFixed(1)}%</span>
+                  {h.byMethod.length > 1 && [...h.byMethod].sort(byOrder).map(([m, k]) => (
+                    <span key={m} className="tooltip-method">
+                      <i style={{ background: METHOD_COLOR[m] }} aria-hidden="true" />{m}: {k.toLocaleString('en-CA')}
+                    </span>
+                  ))}
+                  {h.byMethod.length === 1 && <span>{h.byMethod[0][0]}</span>}
+                  {hs && <span>{hs.kind === 'atOrBelow' ? 'At or below' : 'At or above'} {hs.shown} mg/L: {(100 * hs.share).toFixed(1)}%</span>}
                   {h.reported.length > 1 && <span className="muted">Reported as {h.reported.join(', ')}</span>}
                 </div>
               )}
@@ -253,6 +307,12 @@ function MicChart({ drug }: { drug: MicDrug }) {
         <p className="footnote">
           For reading, readings between doubling dilutions are rounded up and values under {RARE * 100}% of
           isolates are grouped; the download keeps every MIC as reported.
+        </p>
+      )}
+      {drug.name === SUMMED_DRUG && (
+        <p className="footnote">
+          VITEK 2 MICs of 10 and above are the sum of the two drugs (≤20 is 1/19); Etest and MicroScan
+          MICs are the trimethoprim part. All are shown as reported.
         </p>
       )}
     </>

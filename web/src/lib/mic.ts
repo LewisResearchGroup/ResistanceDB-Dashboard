@@ -78,10 +78,23 @@ export interface MicBar {
   count: number;
   /** The reported MICs in this bar, lowest first. */
   reported: string[];
+  /** Isolates by method, [method, isolates] in the order first given; empty without `distMethods`. */
+  byMethod: [string, number][];
 }
 
-/** Plot bars from a drug's reported distribution ([MIC label, isolates], any order). */
-export function micBars(dist: [string, number][], rare = RARE): MicBar[] {
+/** Each bar's isolates by method, from [MIC label, method, isolates] rows. */
+function splitByMethod(reported: string[], rows: Map<string, [string, number][]>): [string, number][] {
+  const out = new Map<string, number>();
+  for (const label of reported) for (const [m, n] of rows.get(label) ?? []) out.set(m, (out.get(m) ?? 0) + n);
+  return [...out];
+}
+
+/**
+ * Plot bars from a drug's reported distribution ([MIC label, isolates], any
+ * order), each split by method where `distMethods` ([label, method, isolates])
+ * is given.
+ */
+export function micBars(dist: [string, number][], rare = RARE, distMethods: [string, string, number][] = []): MicBar[] {
   const total = dist.reduce((a, [, n]) => a + n, 0);
   const points = new Map<string, { p: MicPoint; count: number; reported: string[] }>();
   for (const [label, n] of dist) {
@@ -104,6 +117,7 @@ export function micBars(dist: [string, number][], rare = RARE): MicBar[] {
       label: run.length === 1 ? first : `${first}–${last}`,
       count: run.reduce((a, e) => a + e.count, 0),
       reported: run.flatMap((e) => e.reported),
+      byMethod: [],
     });
     run = [];
   };
@@ -112,11 +126,62 @@ export function micBars(dist: [string, number][], rare = RARE): MicBar[] {
       run.push(e);
     } else {
       flush();
-      bars.push({ label: show(e.p), count: e.count, reported: e.reported });
+      bars.push({ label: show(e.p), count: e.count, reported: e.reported, byMethod: [] });
     }
   }
   flush();
+  const rows = new Map<string, [string, number][]>();
+  for (const [label, m, n] of distMethods) rows.set(label, [...(rows.get(label) ?? []), [m, n]]);
+  for (const b of bars) b.byMethod = splitByMethod(b.reported, rows);
   return bars;
+}
+
+/** What a reported MIC establishes, in mg/L: at least `lo`, at most `hi` (Infinity for `>=`). */
+function bounds(label: string): { lo: number; hi: number } | null {
+  const m = MIC_RE.exec(label.replace(/\s/g, ''));
+  if (!m) return null;
+  const raw = Number(m[2]);
+  const v = Number(normalizeMic(label).value);
+  const q = m[1] ?? '';
+  if (q === '<=' || q === '<') return { lo: 0, hi: Math.max(raw, v) };
+  if (q === '>=' || q === '>') return { lo: v, hi: Infinity };
+  return { lo: Math.min(raw, v), hi: Math.max(raw, v) };
+}
+
+export interface BarShare {
+  /** `atOrBelow` the bar's highest reading, or `atOrAbove` its lowest when it holds `>=` readings. */
+  kind: 'atOrBelow' | 'atOrAbove';
+  /** The MIC the share is measured from, mg/L. */
+  value: number;
+  /** `value` as the plot's scale writes it (0.032 is shown as 0.03). */
+  shown: string;
+  /** Share of all isolates whose reported MIC is known to be on that side of `value`. */
+  share: number;
+}
+
+/**
+ * The share of isolates a bar's tooltip can state for certain. A reading such
+ * as >=64 only bounds the MIC from below, so a bar holding one gets the share
+ * at or above its lowest reading; other bars get the share at or below their
+ * highest one. Readings whose side is unknown (<=128 against 64, >=8 against
+ * 16) are never counted.
+ */
+export function barShare(dist: [string, number][], bar: MicBar): BarShare | null {
+  const total = dist.reduce((a, [, n]) => a + n, 0);
+  const own = bar.reported.map(bounds);
+  if (!total || own.some((b) => b === null)) return null;
+  const b = own as { lo: number; hi: number }[];
+  const scale = bar.reported.map((l) => Number(normalizeMic(l).value));
+  const sum = (keep: (x: { lo: number; hi: number }) => boolean) =>
+    dist.reduce((a, [label, n]) => { const x = bounds(label); return x && keep(x) ? a + n : a; }, 0) / total;
+  if (b.some((x) => x.hi === Infinity)) {
+    const value = Math.min(...b.map((x) => x.lo));
+    // A bar holding both <= and >= readings bounds nothing.
+    if (value <= 0) return null;
+    return { kind: 'atOrAbove', value, shown: String(value), share: sum((x) => x.lo >= value) };
+  }
+  const value = Math.max(...b.map((x) => x.hi));
+  return { kind: 'atOrBelow', value, shown: String(Math.max(...scale)), share: sum((x) => x.hi <= value) };
 }
 
 /** A zone diameter bar: one reported millimetre, or a run of rare ones. */

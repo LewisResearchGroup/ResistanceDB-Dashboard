@@ -308,7 +308,13 @@ function Footer() {
         </div>
         <div>
           <h4>Methods</h4>
-          Each infection is the first isolate of a 30-day episode; polymicrobial episodes are excluded, and a pathogen counts once per patient per year. Hospital-acquired means collected more than 72 hours after admission. MICs are in mg/L and Kirby-Bauer zone diameters in mm, as reported, without interpretation.
+          Each infection is the first isolate of a 30-day episode; polymicrobial episodes are excluded, and a pathogen counts once per patient per year. Hospital-acquired means collected more than 72 hours after admission. The Resistance tab includes every isolate with an MIC or zone diameter, repeat isolates from the same episode included. MICs are in mg/L and Kirby-Bauer zone diameters in mm, as reported, without interpretation.
+          {/* Wording follows the laboratory's answers of December 2026 (docs/provenance.md); keep the two in step. */}
+          {' '}Each MIC's method comes from the panel the laboratory filed it under, as the laboratory confirmed
+          in December 2026: VITEK 2, MicroScan (read by eye, its precursor the Pasco panel included) or Etest.
+          The few MICs filed on no panel, or on a disk panel, are &ldquo;Not recorded&rdquo;. Zone diameters are
+          shown as disk diffusion, since only a disk test gives one; the laboratory has confirmed this for its
+          Kirby-Bauer panels, not yet for the others.
         </div>
         {/* Contact is in the site footer below now (Contact page on www.resistancedb.org).
         <div>

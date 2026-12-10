@@ -19,6 +19,17 @@ export interface MicDrug {
   zoneTested?: number;
   /** [zone diameter in mm, isolates], smallest first. */
   zoneDist?: [number, number][];
+  /**
+   * Measurements (every repeat, not isolates) by the method that produced them,
+   * [method, measurements] in a fixed order (pipeline/resistance.py METHODS);
+   * empty or absent when the methods are not known.
+   */
+  methods?: { mic: [string, number][]; zone: [string, number][] };
+  /**
+   * `dist` split by method: [MIC label, method, isolates], each isolate under
+   * the method of the MIC the distribution counts; absent when not known.
+   */
+  distMethods?: [string, string, number][];
 }
 
 export type CubeRow = [number, number, number, number | null, number | null, number, number | null, number | null];

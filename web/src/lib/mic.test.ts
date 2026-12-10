@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countAxis, MAX_ZONE_BARS, micBars, normalizeMic, zoneBars } from './mic';
+import { barShare, countAxis, MAX_ZONE_BARS, micBars, normalizeMic, zoneBars } from './mic';
 
 describe('MIC grouping for the plot', () => {
   it('puts readings on the doubling-dilution scale', () => {
@@ -62,5 +62,48 @@ describe('zone diameter bars', () => {
     // The busiest diameter keeps its own bar; one with a single isolate is grouped.
     expect(bars.find((b) => b.label === '25')).toBeDefined();
     expect(bars.find((b) => b.label === '12')).toBeUndefined();
+  });
+});
+
+describe('micBars by method', () => {
+  it('splits each bar, merged ones too, by method', () => {
+    const bars = micBars([['<=20', 900], ['0.5', 5], ['1', 3], ['>=320', 92]], 0.01,
+      [['<=20', 'VITEK 2', 900], ['0.5', 'Etest', 4], ['0.5', 'MicroScan', 1], ['1', 'Etest', 3], ['>=320', 'VITEK 2', 92]]);
+    expect(bars.map((b) => [b.label, b.byMethod])).toEqual([
+      ['0.5–1', [['Etest', 7], ['MicroScan', 1]]], ['≤20', [['VITEK 2', 900]]], ['≥320', [['VITEK 2', 92]]]]);
+  });
+  it('leaves bars unsplit without methods', () => {
+    expect(micBars([['1', 2]])[0].byMethod).toEqual([]);
+  });
+});
+
+describe('tooltip share', () => {
+  const at = (dist: [string, number][], label: string) =>
+    barShare(dist, micBars(dist, 0).find((b) => b.label === label)!);
+
+  it('gives the share at or above a >= bar, not "at or below" it', () => {
+    const dist: [string, number][] = [['<=1', 80], ['2', 10], ['>=64', 10]];
+    expect(at(dist, '≥64')).toEqual({ kind: 'atOrAbove', value: 64, shown: '64', share: 0.1 });
+    expect(at(dist, '2')).toEqual({ kind: 'atOrBelow', value: 2, shown: '2', share: 0.9 });
+  });
+
+  it('leaves out readings whose side is unknown', () => {
+    // >=8 may be above 16, and <=128 may be below 64.
+    const dist: [string, number][] = [['4', 10], ['>=8', 20], ['16', 30], ['64', 25], ['<=128', 15]];
+    expect(at(dist, '16')!.share).toBeCloseTo(0.4); // 4 and 16
+    expect(at(dist, '≥8')!.share).toBeCloseTo(0.75); // >=8, 16 and 64
+  });
+
+  it('counts a gradient reading at or below the dilution it is plotted at', () => {
+    const dist: [string, number][] = [['0.75', 5], ['1', 5], ['2', 10]];
+    expect(at(dist, '1')).toEqual({ kind: 'atOrBelow', value: 1, shown: '1', share: 0.5 });
+  });
+});
+
+describe('tooltip share of a mixed bar', () => {
+  it('says nothing when a bar holds both <= and >= readings', () => {
+    const dist: [string, number][] = [['<=0.5', 1], ['>=4', 1], ['<=10', 198]];
+    const bar = micBars(dist).find((b) => b.reported.includes('>=4'))!;
+    expect(barShare(dist, bar)).toBeNull();
   });
 });
