@@ -25,7 +25,7 @@ def export():
         # B: truncated MRSA name, PathNet Classic V prefix, renamed drug.
         ("B", "Methicillin Resistant Staphylo", "Vancomycin", "V<=1", "S"),
         ("B", "Methicillin Resistant Staphylo", "SYNERCID", "V0.5", "S"),
-        # C: not an index isolate; D: companion; E: not a study pathogen (kept:
+        # C: not an index isolate; D: companion (both kept); E: not a study pathogen (kept:
         # the organism is not read), with no ORG_LONG_NAME as in PathNet Classic.
         ("C", "Escherichia coli", "Ceftriaxone", "<=1", "S"),
         ("D", "Escherichia coli", "Ceftriaxone", "<=1", "S"),
@@ -39,19 +39,20 @@ def export():
     return ast, isolates
 
 
-def test_selects_index_non_companion_isolates(export):
+def test_keeps_every_isolate_index_or_not(export):
+    # Every isolate with an MIC or zone goes to the Resistance tab, index and companion flags aside.
     ast, isolates = export
-    assert apl_mic.select_isolates(isolates) == {"A", "B", "E"}
+    assert apl_mic.select_isolates(isolates) == {"A", "B", "C", "D", "E"}
 
 
 def test_table_has_id_and_mics_only(export):
     table = apl_mic.build(*export, seed=0)
     assert set(table.columns) == {"isolate_id", "Ceftriaxone", "Amoxicillin-clavulanate", "Vancomycin",
                                   "Quinupristin-dalfopristin"}
-    assert set(table.isolate_id) == {"A", "B", "E"}
-    assert len(table) == 3
+    assert set(table.isolate_id) == {"A", "B", "C", "D", "E"}
+    assert len(table) == 5
     cro = sorted(table.Ceftriaxone.dropna())
-    assert cro == ["4", "<=0.5", ">=64"]  # the higher of A's two MICs; no S/I/R anywhere
+    assert cro == ["4", "<=0.5", "<=1", "<=1", ">=64"]  # the higher of A's two MICs; C and D kept; no S/I/R anywhere
     assert table.set_index("isolate_id").loc["A", "Ceftriaxone"] == "4"
     assert table.set_index("isolate_id").loc["B", "Vancomycin"] == "<=1"  # V prefix removed
     assert table.set_index("isolate_id").loc["E", "Vancomycin"] == "1"
@@ -83,3 +84,43 @@ def test_measurements_keep_every_repeat(export):
     a = m[(m.isolate_id == "A") & (m.drug == "Ceftriaxone")]
     assert sorted(a.mic) == ["4", "<=1"]  # both kept; the MIC table keeps only the higher
     assert set(apl_mic.mic_long(ast, ids).merge(m).itertuples(index=False)) <= set(m.itertuples(index=False))
+
+
+@pytest.mark.parametrize("panel, zone, expected", [
+    ("Sta VI", False, "VITEK 2"), ("GRAM NEG BACILLI NON-URINE VI", False, "VITEK 2"),
+    ("GNB", False, "VITEK 2"), ("GNB U", False, "VITEK 2"), ("Entc", False, "VITEK 2"),
+    ("BCD STA", False, "VITEK 2"), ("Sta CF", False, "VITEK 2"),
+    ("Sta MS", False, "MicroScan"), ("STREPT SP NOT ENT/PNE MICROSTR PP", False, "MicroScan"),
+    ("GNBnonferm", False, "MicroScan"),
+    ("StrBeta ET", False, "Etest"), ("BETA STREPTOCOCCUS ET ET", False, "Etest"),
+    ("Dapto", False, "Etest"), ("Amox/Clav", False, "Etest"),  # single-drug panel, no code
+    ("BETA STREPTOCOCCUS KB KB", False, "Not recorded"), (None, False, "Not recorded"), ("", False, "Not recorded"),
+    ("Foo", False, "Not recorded"), ("NEWPANEL", False, "Not recorded"),  # no rule: not guessed
+    ("Cfaz", True, "Disk diffusion"), ("GNB", True, "Disk diffusion"), (None, True, "Disk diffusion"),
+])
+def test_method_follows_the_panel(panel, zone, expected):
+    assert apl_mic.method(panel, zone) == expected
+
+
+def test_measurements_carry_their_method():
+    isolates = pd.DataFrame({"isolate_id": ["A"], "IS_COMPANION": [False], "INDEX_30DAYS": [True]})
+    ast = pd.DataFrame([("A", "GNB", "Ceftriaxone", "<=1", None), ("A", "Amp", "Ampicillin", "4", None),
+                        ("A", "Cfaz", "Cefazolin", None, "22")],
+                       columns=["isolate_id", "PANEL", "ANTIBIOTIC", "MIC", "KB"])
+    m = apl_mic.mic_measurements(ast, {"A"}).set_index("drug").method.to_dict()
+    assert m == {"Ceftriaxone": "VITEK 2", "Ampicillin": "Etest"}
+    assert apl_mic.zone_measurements(ast, {"A"}).method.tolist() == ["Disk diffusion"]
+
+
+def test_every_uncoded_panel_in_the_export_has_a_rule():
+    # The VITEK, MicroScan and single-drug lists do not overlap.
+    assert not apl_mic.VITEK_UNCODED & apl_mic.SINGLE_DRUG_UNCODED
+    assert "GNBnonferm" not in apl_mic.SINGLE_DRUG_UNCODED | apl_mic.VITEK_UNCODED
+
+
+def test_unknown_panels_are_logged(caplog):
+    ast = pd.DataFrame([("A", "NEWPANEL", "Ampicillin", "4", None)],
+                       columns=["isolate_id", "PANEL", "ANTIBIOTIC", "MIC", "KB"])
+    with caplog.at_level("WARNING"):
+        m = apl_mic.mic_measurements(ast, {"A"})
+    assert m.method.tolist() == ["Not recorded"] and "NEWPANEL" in caplog.text

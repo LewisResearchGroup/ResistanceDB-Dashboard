@@ -216,17 +216,20 @@ def test_zones_join_the_mic_downloads_and_summaries(tmp_path):
     f = pd.read_csv(out / "cefazolin.csv", dtype=str).fillna("")
     # An MIC and a zone are separate tests: one row each, with a note on both.
     two = "2 measurements: 1 MIC, 1 zone"
-    assert f.values.tolist() == [["I1", "<=4", "", ""], ["I2", "16", "", two], ["I2", "", "6", two],
-                                 ["I3", "", "24", ""]]
-    assert pd.read_csv(out / "fosfomycin.csv", dtype=str).fillna("").values.tolist() == [["I2", "", "20", ""]]
+    # Without a measurement table there is no method.
+    assert f.values.tolist() == [["I1", "<=4", "", "", ""], ["I2", "16", "", "", two], ["I2", "", "6", "", two],
+                                 ["I3", "", "24", "", ""]]
+    assert pd.read_csv(out / "fosfomycin.csv", dtype=str).fillna("").values.tolist() == [["I2", "", "20", "", ""]]
 
 
 def test_downloads_keep_every_measurement(tmp_path):
     mic = resistance.clean(pd.DataFrame({resistance.ID: ["I1", "I2"], "Ampicillin": ["<=2", "4"]}))
     zones = zone_table(tmp_path, {resistance.ID: ["I2"], "Ampicillin": [12]})
-    m = pd.DataFrame([("I1", "Ampicillin", "1.5", None), ("I1", "Ampicillin", "<=2", None),
-                      ("I2", "Ampicillin", "4", None), ("I2", "Ampicillin", "4", None),  # identical repeat
-                      ("I2", "Ampicillin", None, "12"), ("I2", "Ampicillin", None, "14")],
+    m = pd.DataFrame([("I1", "Ampicillin", "1.5", None, "Etest"), ("I1", "Ampicillin", "<=2", None, "VITEK 2"),
+                      ("I2", "Ampicillin", "4", None, "VITEK 2"),
+                      ("I2", "Ampicillin", "4", None, "VITEK 2"),  # identical repeat
+                      ("I2", "Ampicillin", None, "12", "Disk diffusion"),
+                      ("I2", "Ampicillin", None, "14", "Disk diffusion")],
                      columns=list(resistance.MEASUREMENT_COLUMNS))
     fn = tmp_path / "m.csv"
     m.to_csv(fn, index=False)
@@ -234,18 +237,61 @@ def test_downloads_keep_every_measurement(tmp_path):
     resistance.drug_files(mic, out, zones, resistance.read_measurements(fn))
     f = pd.read_csv(out / "ampicillin.csv", dtype=str).fillna("")
     a, b = "2 measurements: 2 MICs", "4 measurements: 2 MICs, 2 zones"
-    assert f.values.tolist() == [["I1", "1.5", "", a], ["I1", "<=2", "", a],
-                                 ["I2", "4", "", b], ["I2", "4", "", b], ["I2", "", "12", b], ["I2", "", "14", b]]
+    assert f.values.tolist() == [["I1", "1.5", "", "Etest", a], ["I1", "<=2", "", "VITEK 2", a],
+                                 ["I2", "4", "", "VITEK 2", b], ["I2", "4", "", "VITEK 2", b],
+                                 ["I2", "", "12", "Disk diffusion", b], ["I2", "", "14", "Disk diffusion", b]]
     assert all(resistance.NOTE_RE.fullmatch(n) for n in f.note if n)
+    # The summary counts measurements, repeats included, by method.
+    amp = next(d for d in resistance.summarize(mic, zones, resistance.read_measurements(fn))["drugs"]
+               if d["name"] == "Ampicillin")
+    assert amp["methods"] == {"mic": [["VITEK 2", 3], ["Etest", 1]], "zone": [["Disk diffusion", 2]]}
+    # The chart's isolates by the method of the MIC it shows for them.
+    assert amp["distMethods"] == [["<=2", "VITEK 2", 1], ["4", "VITEK 2", 1]]
+
+
+def test_distribution_by_method_sums_to_the_distribution(tmp_path):
+    d = "Penicillin"
+    mic = resistance.clean(pd.DataFrame({resistance.ID: ["I1", "I2", "I3", "I4"], d: ["0.5", "0.5", "2", "0.02"]}))
+    m = pd.DataFrame([("I1", d, "0.5", None, "Etest"), ("I1", d, "0.5", None, "VITEK 2"),  # a tie: VITEK 2 first
+                      ("I2", d, "0.5", None, "Etest"), ("I3", d, "2", None, "MicroScan"),
+                      ("I4", d, "0.02", None, "Not recorded")],
+                     columns=list(resistance.MEASUREMENT_COLUMNS))
+    fn = tmp_path / "m.csv"
+    m.to_csv(fn, index=False)
+    pen = resistance.summarize(mic, None, resistance.read_measurements(fn))["drugs"][0]
+    assert pen["distMethods"] == [["0.02", "Not recorded", 1], ["0.5", "VITEK 2", 1], ["0.5", "Etest", 1],
+                                  ["2", "MicroScan", 1]]
+    totals = {}
+    for label, _, n in pen["distMethods"]:
+        totals[label] = totals.get(label, 0) + n
+    assert totals == dict(pen["dist"])
+
+
+def test_downloads_note_vitek_summed_trimethoprim_sulfamethoxazole(tmp_path):
+    d = "Trimethoprim-sulfamethoxazole"
+    mic = resistance.clean(pd.DataFrame({resistance.ID: ["I1", "I2", "I3"], d: ["<=20", ">=320", "2"]}))
+    m = pd.DataFrame([("I1", d, "<=20", None, "VITEK 2"), ("I1", d, "1", None, "Etest"),
+                      ("I2", d, ">=320", None, "VITEK 2"), ("I3", d, "2", None, "Etest")],
+                     columns=list(resistance.MEASUREMENT_COLUMNS))
+    fn = tmp_path / "m.csv"
+    m.to_csv(fn, index=False)
+    out = tmp_path / "mic"
+    resistance.drug_files(mic, out, None, resistance.read_measurements(fn))
+    f = pd.read_csv(out / "trimethoprim-sulfamethoxazole.csv", dtype=str).fillna("")
+    two, s = "2 measurements: 2 MICs", resistance.SUMMED_NOTE
+    assert f.note.tolist() == [two, f"{two}; {s}", s, ""]
+    assert all(resistance.NOTE_RE.fullmatch(n) for n in f.note if n)
+    assert [resistance.split_note(n) for n in f.note] == [(two, False), (two, True), ("", True), ("", False)]
 
 
 def test_measurements_must_match_the_single_values(tmp_path):
     mic = resistance.clean(pd.DataFrame({resistance.ID: ["I1"], "Ampicillin": ["<=2"]}))
     fn = tmp_path / "m.csv"
-    pd.DataFrame([("I1", "Ampicillin", "4", None)], columns=list(resistance.MEASUREMENT_COLUMNS)).to_csv(fn, index=False)
+    pd.DataFrame([("I1", "Ampicillin", "4", None, "VITEK 2")],
+                 columns=list(resistance.MEASUREMENT_COLUMNS)).to_csv(fn, index=False)
     with pytest.raises(ValueError, match="not among"):
         resistance.drug_files(mic, tmp_path / "mic", None, resistance.read_measurements(fn))
-    pd.DataFrame([("I1", "Ampicillin", "<=2", None), ("I9", "Ampicillin", "1", None)],
+    pd.DataFrame([("I1", "Ampicillin", "<=2", None, "VITEK 2"), ("I9", "Ampicillin", "1", None, "VITEK 2")],
                  columns=list(resistance.MEASUREMENT_COLUMNS)).to_csv(fn, index=False)
     with pytest.raises(ValueError, match="different isolates"):
         resistance.drug_files(mic, tmp_path / "mic", None, resistance.read_measurements(fn))
@@ -254,14 +300,20 @@ def test_measurements_must_match_the_single_values(tmp_path):
 def test_measurement_table_refuses_other_columns_and_values(tmp_path):
     fn = tmp_path / "m.csv"
     pd.DataFrame({"isolate_id": ["I1"], "drug": ["Ampicillin"], "mic": ["2"], "zone_mm": [None],
-                  "organism": ["E. coli"]}).to_csv(fn, index=False)
+                  "method": ["VITEK 2"], "organism": ["E. coli"]}).to_csv(fn, index=False)
     with pytest.raises(ValueError, match="exactly the columns"):
         resistance.read_measurements(fn)
-    pd.DataFrame([("I1", "Ampicillin", "S", None)], columns=list(resistance.MEASUREMENT_COLUMNS)).to_csv(fn, index=False)
+    pd.DataFrame([("I1", "Ampicillin", "S", None, "VITEK 2")],
+                 columns=list(resistance.MEASUREMENT_COLUMNS)).to_csv(fn, index=False)
     with pytest.raises(ValueError, match="not MICs"):
         resistance.read_measurements(fn)
-    pd.DataFrame([("I1", "Ampicillin", "2", "20")], columns=list(resistance.MEASUREMENT_COLUMNS)).to_csv(fn, index=False)
+    pd.DataFrame([("I1", "Ampicillin", "2", "20", "VITEK 2")],
+                 columns=list(resistance.MEASUREMENT_COLUMNS)).to_csv(fn, index=False)
     with pytest.raises(ValueError, match="exactly one"):
+        resistance.read_measurements(fn)
+    pd.DataFrame([("I1", "Ampicillin", "2", None, "Sta VI")],
+                 columns=list(resistance.MEASUREMENT_COLUMNS)).to_csv(fn, index=False)
+    with pytest.raises(ValueError, match="methods not in"):
         resistance.read_measurements(fn)
 
 

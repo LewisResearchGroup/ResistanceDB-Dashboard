@@ -39,8 +39,10 @@ data/ (row-level, git-ignored)
   shape. The charts use one value per isolate and drug (the higher MIC, the
   smaller zone, where it was measured more than once). The Resistance tab
   offers the selected drug's results as a download with **one row per
-  measurement** (`isolate_id`, `mic`, `zone_mm`, `note`), built from a third
-  table that keeps every measurement, repeats included.
+  measurement** (`isolate_id`, `mic`, `zone_mm`, `method`, `note`), built
+  from a third table that keeps every measurement, repeats included. The
+  method (VITEK 2, MicroScan, Etest, disk diffusion) comes from the panel the
+  lab filed the result under; see [docs/provenance.md](docs/provenance.md).
   `isolate_id` is the key of the de-identified export, so whoever holds that
   export can link the MICs back to the organism.
 - **Only an approved release is published.** The real data's summary is cut
@@ -129,7 +131,7 @@ the pipeline uses them when they are present. Drug columns in it are ignored.
 The site is live at https://dashboard.resistancedb.org/, served by GitHub
 Pages. The site's data are the committed release in `release/`: the summary
 (`resistancedb.json`) and one download per drug (`mic/`: `isolate_id`, `mic`,
-`zone_mm`, `note`, one row per measurement), with readable
+`zone_mm`, `method`, `note`, one row per measurement), with readable
 copies of the same tables in `release/tables/` for review.
 [pipeline/release.py](pipeline/release.py) decides what is in it; everything
 else keeps its place in the summary with no value (`null`), to be filled in by
@@ -173,7 +175,8 @@ the site, as is (no small-cell suppression):
 | Labels and totals | years, the 16 organisms and their Gram groups, onsets, patients |
 | MIC summary and distribution | per drug: isolates with an MIC, and isolates at each MIC |
 | Zone summary and distribution | per drug: isolates with a Kirby-Bauer zone, and isolates at each diameter (mm) |
-| Downloads (`release/mic/*.csv`) | per drug, one row per measurement: `isolate_id`, `mic` or `zone_mm`, and `note` (the isolate's measurement count, where more than one) |
+| Methods | per drug: MIC and zone measurements counted by method ([docs/provenance.md](docs/provenance.md)) |
+| Downloads (`release/mic/*.csv`) | per drug, one row per measurement: `isolate_id`, `mic` or `zone_mm`, `method`, and `note` (the isolate's measurement count, where more than one) |
 
 Everything else in the summary is `null` (or an empty list for a whole table):
 sex, age band and 30-day outcome in the infections table, the cohort steps
@@ -195,14 +198,29 @@ Notes on the isolate-level downloads:
   `2 measurements: 1 MIC, 1 zone`; the note is empty for an isolate measured
   once. The release check refuses any other text in it, and a count that does
   not match the isolate's rows; `--release` stops if the measurement table
-  is missing. 7,177 isolate-drug pairs have a note: 6,608 an MIC and a zone,
-  543 two MICs (463 of them different, mostly an automated MIC and a
-  gradient strip), and the rest two
-  or more zones or three or four measurements. Two of the identical zone
+  is missing. 7,975 isolate-drug pairs have a note: 7,048 an MIC and a zone,
+  887 two MICs (682 of them different, mostly an automated MIC and a
+  gradient strip), and the rest two or more zones or three or more
+  measurements. Two of the identical zone
   repeats are one amoxicillin-clavulanate disk the lab reported under both
   its IV and oral names.
+- Each row's `method` is one of VITEK 2, MicroScan, Etest, Disk diffusion
+  or Not recorded (added 2026-12-09, from the laboratory's answers of
+  2026-12-08; rules and open points in [docs/provenance.md](docs/provenance.md)).
+  The release check refuses any other value.
+- Trimethoprim-sulfamethoxazole MICs are kept as reported (decided
+  2026-12-10), but VITEK 2 writes the two drugs' sum (`<=20` is 1/19) where
+  Etest and MicroScan write the trimethoprim part (`1`). The 24,618 summed
+  VITEK 2 MICs (`<=10` to `>=320`) say so in their note: "VITEK 2 sum of
+  trimethoprim + sulfamethoxazole", after the
+  measurement count if there is one; the release check wants it on exactly
+  those rows. Three VITEK 2 values already on the trimethoprim scale (`<=0.5`,
+  `>2`) carry no such note. The chart and MIC tables still mix the two scales.
 - The charts still count one value per isolate (the higher MIC, the smaller
-  zone), so their totals are isolates, not measurements. Whether they should
+  zone), so their totals are isolates, not measurements. Each MIC bar is
+  split by the method of the MIC it counts for each isolate (VITEK 2 first
+  where two methods gave the same value; `distMethods` in the summary,
+  `release/tables/mic_distribution_by_method.csv`). Whether they should
   count every measurement is open.
 - `isolate_id` is the code of the de-identified APL export (`I` and six
   digits), not the lab's accession; the codes are in no particular order
@@ -273,9 +291,14 @@ Open questions about the real data (first release):
   understate the trend.
 - The Overview counts 25,011 infections; the cohort total is 25,014 (3 are
   dropped for a missing month or falling outside 2006-2022).
-- The MIC and zone isolates (26,890 and 11,763) come from the APL export,
-  which has no patient or date: they are the index, non-companion isolates of
-  the bloodstream genomics collection, 2006-2022. The organism is not used to
+- The MIC and zone isolates (30,305 and 12,526; 30,430 in all) come from the
+  APL export, which has no patient or date: every isolate of the bloodstream
+  genomics collection, 2006-2022, with an MIC or zone. Since 2026-12-10 the
+  index and companion flags are not applied (before, only the 26,999 index,
+  non-companion isolates were kept): the Resistance tab is about having
+  susceptibility data, not about the infection cohort. So it includes repeat
+  isolates from the same infection, each with its own `isolate_id`; nothing
+  in the release links them. The organism is not used to
   select them: the collection is almost entirely the 16 study pathogens (about
   100 others, mostly S. lugdunensis, are included), and the PathNet Classic
   rows (2006 to late 2009) have no `ORG_LONG_NAME`, so selecting on it had
@@ -297,10 +320,12 @@ Open questions about the real data (first release):
   diameters carry a `K` (or `V`) prefix (`K25`), which is removed; until
   2026-12-07 they were all dropped (1,249 zones, mostly beta-streptococcus
   erythromycin and clindamycin).
-- Zone entries dropped: 37 that are not a measurement (`DNR`, `CODE N/A`,
-  ...; also `V.12` and the like, MICs entered in the zone column) and 8
-  under 6 mm (smaller than the disk, so entry errors). The build log lists
-  them.
+- Zone entries dropped: 38 that are not a measurement (`DNR`, `CODE N/A`,
+  `N`, `P`, ...) and 8 under 6 mm (smaller than the disk, so entry errors).
+  The build log lists them. Three MICs one PathNet Classic isolate had in
+  the zone column (`V.12`, `V.06`, `V.5`, on a beta-streptococcus disk panel)
+  were moved to the MIC column in the source on 2026-12-09 and are now
+  published as MICs, method "Not recorded".
 - Amoxicillin-clavulanate: from 2021 the lab reports it as "(PO)" (the Vitek
   MIC, judged for oral use) and "(IV)" (a disk zone, judged for IV use). Both
   are merged into one drug (decided 2026-12-07): the "(PO)" MIC continues the
@@ -310,7 +335,7 @@ Open questions about the real data (first release):
   4, S for oral; 20 mm, R for IV). The values are as measured; no S/I/R is published. The
   lab's IV breakpoint is not in the export.
 - MICs are published as measured, including results the lab reported no
-  category (S/I/R) for: 3,738 of 361,164 (1%). Kept on purpose (decided
+  category (S/I/R) for: 4,320 of 408,638 (1%). Kept on purpose (decided
   2026-12-07): the values are real measurements, and dropping them would
   favour isolates that had extra tests. Most are the lab holding back a
   category it could not give from the MIC alone, traced in the export:
@@ -337,8 +362,8 @@ Open questions about the real data (first release):
   reported as resistant. The clindamycin MIC chart counts them among the
   low MICs. (The cefoxitin screen does not cause this: the cloxacillin MICs
   published already agree with it.)
-- Isolates are selected by the lab's index and companion flags, not by
-  genome QC: every one has a genome, and about 10% (2,760) have one flagged
+- Isolates are not selected by genome QC: every one has a genome, and about
+  10% (3,080) have one flagged
   ISSUES rather than PASS (fragmented assembly, low coverage, mixed strains,
   contamination, ...). Their lab results are kept: genome QC judges the
   later sequencing of the biobank copy, not the lab's susceptibility test.

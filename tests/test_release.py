@@ -39,13 +39,14 @@ def test_review_tables_have_labels():
     assert ["patients", 3] in t["totals"]
 
 
-def write_release(folder, summary_dict, mic_header=("isolate_id", "mic", "zone_mm", "note"), note="", rows=None):
+def write_release(folder, summary_dict, mic_header=("isolate_id", "mic", "zone_mm", "method", "note"), note="",
+                  rows=None, file="amikacin.csv"):
     import csv
     import json
     (folder / "mic").mkdir()
     (folder / "resistancedb.json").write_text(json.dumps(summary_dict))
-    with open(folder / "mic" / "amikacin.csv", "w", newline="") as f:
-        csv.writer(f).writerows([list(mic_header)] + (rows or [["I000001", "<=2", "", note]]))
+    with open(folder / "mic" / file, "w", newline="") as f:
+        csv.writer(f).writerows([list(mic_header)] + (rows or [["I000001", "<=2", "", "VITEK 2", note]]))
 
 
 def released_with_drug():
@@ -63,7 +64,7 @@ def test_check_passes_a_clean_release(tmp_path):
 def test_check_stops_unreleased_values_files_and_columns(tmp_path):
     s = released_with_drug()
     s["cube"][0][6] = 1  # a 30-day death, not in the release
-    write_release(tmp_path, s, mic_header=("isolate_id", "mic", "zone_mm", "note", "organism"))
+    write_release(tmp_path, s, mic_header=("isolate_id", "mic", "zone_mm", "method", "note", "organism"))
     (tmp_path / "cohort.csv").write_text("raw\n")
     found = release.problems(tmp_path)
     assert any("outside the release" in p for p in found)
@@ -75,14 +76,16 @@ TWO = "2 measurements: 1 MIC, 1 zone"
 
 
 def test_check_allows_only_a_measurement_count_in_notes(tmp_path):
-    write_release(tmp_path, released_with_drug(), rows=[["I000001", "<=2", "", TWO], ["I000001", "", "18", TWO]])
+    write_release(tmp_path, released_with_drug(), rows=[["I000001", "<=2", "", "VITEK 2", TWO],
+                                                              ["I000001", "", "18", "Disk diffusion", TWO]])
     assert release.problems(tmp_path) == []
 
 
 def test_check_stops_notes_that_miscount_the_rows(tmp_path):
     # the note says two measurements but the isolate has one row (a repeat lost), and one row lacks its note
     write_release(tmp_path, released_with_drug(),
-                  rows=[["I000001", "<=2", "", TWO], ["I000002", "4", "", ""], ["I000002", "", "20", TWO]])
+                  rows=[["I000001", "<=2", "", "VITEK 2", TWO], ["I000002", "4", "", "Etest", ""],
+                        ["I000002", "", "20", "Disk diffusion", TWO]])
     found = [p for p in release.problems(tmp_path) if "do not count" in p]
     assert found and "I000001" in found[0] and "I000002" in found[0]
 
@@ -90,3 +93,47 @@ def test_check_stops_notes_that_miscount_the_rows(tmp_path):
 def test_check_stops_other_text_in_notes(tmp_path):
     write_release(tmp_path, released_with_drug(), note="E. coli, 2009")
     assert any("notes other than a measurement count" in p for p in release.problems(tmp_path))
+
+
+def test_check_stops_methods_not_in_the_list(tmp_path):
+    write_release(tmp_path, released_with_drug(), rows=[["I000001", "<=2", "", "Sta VI", ""]])
+    assert any("methods other than" in p for p in release.problems(tmp_path))
+    write_release_again = tmp_path / "b"
+    write_release_again.mkdir()
+    write_release(write_release_again, released_with_drug(), rows=[["I000001", "<=2", "", "", ""]])
+    assert any("methods other than" in p for p in release.problems(write_release_again))
+
+
+def test_review_tables_count_methods():
+    s = released_with_drug()
+    s["resistance"]["drugs"][0]["methods"] = {"mic": [["VITEK 2", 3], ["Etest", 1]], "zone": [["Disk diffusion", 2]]}
+    assert release.tables(s)["methods"] == [["drug", "measure", "method", "measurements"],
+                                            ["Amikacin", "MIC", "VITEK 2", 3], ["Amikacin", "MIC", "Etest", 1],
+                                            ["Amikacin", "zone", "Disk diffusion", 2]]
+
+
+def test_check_reports_short_rows_instead_of_crashing(tmp_path):
+    write_release(tmp_path, released_with_drug(), rows=[["I000001", "2", ""]])
+    assert any("without exactly 5 fields" in p for p in release.problems(tmp_path))
+
+
+SUMMED = "VITEK 2 sum of trimethoprim + sulfamethoxazole"
+
+
+def sxt_release(tmp_path, rows):
+    s = released_with_drug()
+    d = s["resistance"]["drugs"][0]
+    d["name"], d["file"] = "Trimethoprim-sulfamethoxazole", "mic/trimethoprim-sulfamethoxazole.csv"
+    tmp_path.mkdir()
+    write_release(tmp_path, s, rows=rows, file="trimethoprim-sulfamethoxazole.csv")
+    return release.problems(tmp_path)
+
+
+def test_check_wants_the_summed_note_on_exactly_the_summed_mics(tmp_path):
+    ok = [["I000001", "<=20", "", "VITEK 2", f"{TWO}; {SUMMED}"], ["I000001", "", "18", "Disk diffusion", TWO],
+          ["I000002", ">=320", "", "VITEK 2", SUMMED], ["I000003", "2", "", "Etest", ""],
+          ["I000004", ">2", "", "VITEK 2", ""]]
+    assert sxt_release(tmp_path / "a", ok) == []
+    missing = [["I000002", ">=320", "", "VITEK 2", ""], ["I000003", "2", "", "Etest", SUMMED]]
+    found = sxt_release(tmp_path / "b", missing)
+    assert any("summed-MIC note on the wrong rows, from line 2 (2 rows)" in p for p in found)

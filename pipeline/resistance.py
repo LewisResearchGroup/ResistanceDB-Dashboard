@@ -21,11 +21,12 @@ and no MIC for a drug, or both.
 The website gets the summaries built here (per drug, the isolates tested and
 the MIC and zone distributions, one value per isolate) and, for download, one
 file per drug (``drug_files``) with one row per measurement: ``isolate_id``,
-the MIC or the zone diameter, and a ``note`` where the isolate has more than
-one measurement for that drug. The measurements come from a third table
-(``read_measurements``: ``isolate_id``, ``drug``, ``mic``, ``zone_mm``, every
-repeat kept); without it each isolate's single MIC and zone are the
-measurements.
+the MIC or the zone diameter, the ``method`` that measured it, and a ``note``
+where the isolate has more than one measurement for that drug. The
+measurements come from a third table (``read_measurements``: ``isolate_id``,
+``drug``, ``mic``, ``zone_mm``, ``method``, every repeat kept); without it
+each isolate's single MIC and zone are the measurements, with no method.
+With it, the summaries also count each drug's measurements by method.
 """
 
 import logging
@@ -41,11 +42,22 @@ ID = "isolate_id"
 # Zone diameters: whole millimetres, from 6 (the disk itself, no zone) up.
 ZONE_MIN, ZONE_MAX = 6, 99
 # Columns of each drug's download: one row per measurement, MIC or zone.
-DOWNLOAD_COLUMNS = [ID, "mic", "zone_mm", "note"]
+DOWNLOAD_COLUMNS = [ID, "mic", "zone_mm", "method", "note"]
 # Columns of the measurement table (every MIC and zone, repeats kept).
-MEASUREMENT_COLUMNS = (ID, "drug", "mic", "zone_mm")
-# The only text the note column may hold, e.g. "2 measurements: 1 MIC, 1 zone".
-NOTE_RE = re.compile(r"\d+ measurements: (\d+ MICs?|\d+ zones?|\d+ MICs?, \d+ zones?)")
+MEASUREMENT_COLUMNS = (ID, "drug", "mic", "zone_mm", "method")
+# The method of a measurement, from the panel the lab filed it under
+# (pipeline/apl_mic.py, docs/provenance.md), in display order.
+METHODS = ("VITEK 2", "MicroScan", "Etest", "Disk diffusion", "Not recorded")
+# VITEK 2 writes a trimethoprim-sulfamethoxazole MIC as the sum of the two drugs
+# (<=20 is 1/19), the other methods as the trimethoprim part (1). The values are
+# kept as reported, and each summed one says so in its note (decided 2026-12-10).
+SUMMED_DRUG = "Trimethoprim-sulfamethoxazole"
+SUMMED_VALUES = re.compile(r"(<=|>=)?(10|20|40|80|160|320)")
+SUMMED_NOTE = "VITEK 2 sum of trimethoprim + sulfamethoxazole"
+COUNT_RE = r"\d+ measurements: (\d+ MICs?|\d+ zones?|\d+ MICs?, \d+ zones?)"
+# The only text the note column may hold: the isolate's measurement count, e.g.
+# "2 measurements: 1 MIC, 1 zone", and/or SUMMED_NOTE, joined by "; ".
+NOTE_RE = re.compile(rf"{COUNT_RE}|{COUNT_RE}; {re.escape(SUMMED_NOTE)}|{re.escape(SUMMED_NOTE)}")
 # Optional marker column (all true) for a synthetic table, so the website can
 # label its downloads; it carries no information about any isolate.
 SYNTHETIC = "SYNTHETIC"
@@ -132,10 +144,11 @@ def read_zone_table(path):
 
 
 def read_measurements(path):
-    """Every MIC and zone measurement: ``isolate_id``, ``drug``, ``mic``, ``zone_mm``, one row each.
+    """Every MIC and zone measurement: ``isolate_id``, ``drug``, ``mic``, ``zone_mm``, ``method``, one row each.
 
-    Each row holds exactly one of an MIC or a zone diameter. Repeats (the same
-    isolate and drug measured more than once) are kept, identical ones too.
+    Each row holds exactly one of an MIC or a zone diameter, and a method in
+    ``METHODS``. Repeats (the same isolate and drug measured more than once)
+    are kept, identical ones too.
     """
     path = Path(path)
     df = pd.read_parquet(path) if path.suffix == ".parquet" else pd.read_csv(path, dtype=str)
@@ -143,7 +156,10 @@ def read_measurements(path):
         raise ValueError(f"the measurement table must have exactly the columns {list(MEASUREMENT_COLUMNS)}; "
                          f"found {list(df.columns)}")
     out = pd.DataFrame({ID: df[ID].astype("string"), "drug": df["drug"].astype("string"),
-                        "mic": _text(df["mic"]), "zone_mm": pd.to_numeric(_text(df["zone_mm"]), errors="coerce")})
+                        "mic": _text(df["mic"]), "zone_mm": pd.to_numeric(_text(df["zone_mm"]), errors="coerce"),
+                        "method": df["method"].astype("string")})
+    if not out.method.isin(METHODS).all():
+        raise ValueError(f"methods not in {list(METHODS)}: {sorted(set(out.method[~out.method.isin(METHODS)].astype(str)))[:5]}")
     if not out.drug.isin(C.DRUGS).all():
         raise ValueError(f"drugs not in constants.DRUGS: {sorted(set(out.drug[~out.drug.isin(C.DRUGS)]))[:5]}")
     if (out.mic.notna() == out.zone_mm.notna()).any():
@@ -159,7 +175,7 @@ def read_measurements(path):
 
 
 def _measurements_from(table, zones):
-    """The measurement table implied by one MIC and one zone per isolate (no repeats)."""
+    """The measurement table implied by one MIC and one zone per isolate (no repeats, no method)."""
     parts = []
     if ID in table.columns:
         mic = table.melt(id_vars=ID, value_vars=[c for c in table.columns if c in C.DRUGS],
@@ -170,7 +186,8 @@ def _measurements_from(table, zones):
                           var_name="drug", value_name="zone_mm").dropna(subset=["zone_mm"])
         parts.append(zone.assign(zone_mm=zone.zone_mm.astype("Int64"),
                                  mic=pd.array([pd.NA] * len(zone), dtype="string")))
-    parts = [p[list(MEASUREMENT_COLUMNS)] for p in parts if len(p)]
+    parts = [p.assign(method=pd.array([pd.NA] * len(p), dtype="string"))[list(MEASUREMENT_COLUMNS)]
+             for p in parts if len(p)]
     return pd.concat(parts) if parts else pd.DataFrame(columns=list(MEASUREMENT_COLUMNS))
 
 
@@ -202,6 +219,26 @@ def note(n_mic, n_zone):
     return f"{n_mic + n_zone} measurements: {', '.join(parts)}"
 
 
+def summed(drug, mic, method):
+    """Whether this MIC is VITEK 2's sum of trimethoprim and sulfamethoxazole (see ``SUMMED_NOTE``)."""
+    return (drug == SUMMED_DRUG and isinstance(method, str) and method == "VITEK 2"
+            and isinstance(mic, str) and bool(SUMMED_VALUES.fullmatch(mic)))
+
+
+def join_note(count, is_summed):
+    """A row's note: the measurement count (``note``), then ``SUMMED_NOTE`` if the MIC is summed."""
+    return "; ".join(p for p in (count, SUMMED_NOTE if is_summed else "") if p)
+
+
+def split_note(text):
+    """(measurement count, whether it carries ``SUMMED_NOTE``) of a note written by ``join_note``."""
+    if text == SUMMED_NOTE:
+        return "", True
+    if text.endswith("; " + SUMMED_NOTE):
+        return text[: -len(SUMMED_NOTE) - 2], True
+    return text, False
+
+
 def _drugs(table, zones):
     cols = [c for c in table.columns if c in C.DRUGS]
     if zones is not None:
@@ -210,12 +247,13 @@ def _drugs(table, zones):
 
 
 def drug_files(table, out_dir, zones=None, measurements=None):
-    """One CSV per drug, one row per measurement: ``isolate_id``, ``mic``, ``zone_mm``, ``note``.
+    """One CSV per drug, one row per measurement: ``isolate_id``, ``mic``, ``zone_mm``, ``method``, ``note``.
 
     Each row holds an MIC or a zone diameter, never both: an MIC and a zone are
     separate tests. An isolate measured more than once for the drug has one row
     per measurement (identical repeats too), each with a ``note`` such as
-    ``2 measurements: 1 MIC, 1 zone``; the note is empty otherwise. Rows are
+    ``2 measurements: 1 MIC, 1 zone``; the note is empty otherwise. A VITEK 2
+    trimethoprim-sulfamethoxazole MIC (the two drugs summed) adds ``SUMMED_NOTE``. Rows are
     ordered by isolate, MICs (lowest first) before zones (smallest first).
 
     ``measurements`` (``read_measurements``) supplies every measurement; it must
@@ -230,7 +268,7 @@ def drug_files(table, out_dir, zones=None, measurements=None):
     has_id = ID in table.columns
     if not has_id:
         for d in _drugs(table, None):
-            part = table[[d]].dropna().rename(columns={d: "mic"}).assign(zone_mm=pd.NA, note="")
+            part = table[[d]].dropna().rename(columns={d: "mic"}).assign(zone_mm=pd.NA, method="", note="")
             part[DOWNLOAD_COLUMNS[1:]].to_csv(out_dir / f"{drug_slug(d)}.csv", index=False)
         return
     if measurements is None:
@@ -246,12 +284,46 @@ def drug_files(table, out_dir, zones=None, measurements=None):
             continue
         counts = part.groupby(ID).is_zone.agg(n_zone="sum", n="size")
         notes = {i: note(int(r.n - r.n_zone), int(r.n_zone)) for i, r in counts.iterrows()}
-        part = part.assign(note=part[ID].map(notes)).sort_values([ID, "key"])
+        part = part.assign(note=[join_note(notes[i], summed(d, v, meth))
+                                 for i, v, meth in zip(part[ID], part.mic, part.method)]).sort_values([ID, "key"])
         part[DOWNLOAD_COLUMNS].to_csv(out_dir / f"{drug_slug(d)}.csv", index=False)
 
 
-def summarize(table, zones=None):
-    """Per-drug MIC and zone diameter summaries for the Resistance tab."""
+def method_counts(measurements, drug, kind):
+    """[method, measurements] of one drug's MICs (``kind`` "mic") or zones ("zone_mm"), in ``METHODS`` order."""
+    m = measurements[(measurements.drug == drug) & measurements[kind].notna() & measurements.method.notna()]
+    n = m.method.value_counts()
+    return [[k, int(n[k])] for k in METHODS if k in n]
+
+
+def dist_methods(table, measurements, drug):
+    """[MIC label, method, isolates] of one drug: each isolate's MIC (the one the
+    distribution counts) by the method of a measurement that gave it, the first
+    in ``METHODS`` order where several did. Sums to ``dist``, label by label."""
+    if ID not in table.columns or drug not in table:
+        return []
+    shown = table[[ID, drug]].dropna().rename(columns={drug: "mic"})
+    shown["mic"] = shown.mic.astype(str)
+    m = measurements[(measurements.drug == drug) & measurements.mic.notna()][[ID, "mic", "method"]].copy()
+    m["mic"] = m.mic.astype(str)
+    m["method"] = m.method.fillna("Not recorded")
+    m["rank"] = m.method.map({k: i for i, k in enumerate(METHODS)})
+    first = m.sort_values("rank").drop_duplicates([ID, "mic"])
+    j = shown.merge(first, on=[ID, "mic"], how="left")
+    j["method"] = j.method.fillna("Not recorded")
+    n = j.groupby(["mic", "method"]).size()
+    order = {k: i for i, k in enumerate(METHODS)}
+    return [[label, method, int(n[(label, method)])]
+            for label, method in sorted(n.index, key=lambda t: (mic_key(t[0]), order[t[1]]))]
+
+
+def summarize(table, zones=None, measurements=None):
+    """Per-drug MIC and zone diameter summaries for the Resistance tab.
+
+    With ``measurements`` (``read_measurements``), each drug also gets
+    ``methods``: its MIC and zone measurements (not isolates) counted by method,
+    and ``distMethods``: its MIC distribution (isolates) split by method.
+    """
     drugs = []
     for d in _drugs(table, zones):
         values = table[d].dropna() if d in table else pd.Series(dtype="string")
@@ -269,6 +341,11 @@ def summarize(table, zones=None):
             # Kirby-Bauer: isolates with a zone diameter, and [mm, isolates], smallest first
             "zoneTested": int(len(zone)),
             "zoneDist": [[int(mm), int(zcounts[mm])] for mm in sorted(zcounts.index)],
+            # Measurements (every repeat) by method: {"mic": [[method, n]], "zone": [[method, n]]}
+            "methods": {"mic": method_counts(measurements, d, "mic"), "zone": method_counts(measurements, d, "zone_mm")}
+            if measurements is not None else {"mic": [], "zone": []},
+            # [MIC label, method, isolates]: dist split by the method of each isolate's MIC
+            "distMethods": dist_methods(table, measurements, d) if measurements is not None and not values.empty else [],
         })
     tested = table[[c for c in table.columns if c in C.DRUGS]].notna().sum(axis=1)
     zoned = zones[[c for c in zones.columns if c in C.DRUGS]].notna().any(axis=1) if zones is not None else None

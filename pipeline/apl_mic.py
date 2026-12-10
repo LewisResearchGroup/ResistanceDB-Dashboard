@@ -12,8 +12,10 @@ the table pipeline/resistance.py expects: one row per isolate, its
 
 Steps, each logged with its count:
 
-1. Isolates: index isolates of a 30-day episode (``INDEX_30DAYS``), not
-   companions of another isolate (``IS_COMPANION``). The organism is not read:
+1. Isolates: every isolate in ``isolates``, whatever its genomic QC, episode
+   (``INDEX_30DAYS``) or companion (``IS_COMPANION``) flags: the Resistance
+   tab holds every isolate with an MIC or zone (decided 2026-12-10; until then
+   only index, non-companion isolates). The organism is not read:
    the export is the bloodstream genomics collection, already almost entirely
    the 16 study pathogens, and PathNet Classic rows (2006-2009) leave
    ``ORG_LONG_NAME`` empty, so selecting on it dropped those years.
@@ -35,11 +37,17 @@ Steps, each logged with its count:
    ``--measurements-out`` every measurement is also written, repeats kept
    (identical ones too), and the downloads are built from that.
 
+Each measurement also gets the ``method`` that produced it, from the panel
+the lab filed it under (``method``), by the rules APL confirmed in December
+2026 (``docs/provenance.md``): VITEK 2, MicroScan, Etest; every zone diameter
+is disk diffusion. A measurement on no panel, or an MIC on a disk panel, is
+``Not recorded``.
+
 With ``--zones-out`` it also writes the Kirby-Bauer table, the same way from
 the ``KB`` column: zone diameters in whole mm for the same isolates and drugs.
 A leading ``K`` or ``V`` before a whole number (PathNet Classic, 2006-2009:
-``K25``) is removed, as the ``V`` of its MICs is; ``V.12`` and the like stay
-out, being MICs in the wrong column. Values that are not a diameter (``N``, ``P``, ``Y``, ...) and diameters under
+``K25``) is removed, as the ``V`` of its MICs is; an MIC in the zone column
+(``V.12``) is not a diameter and stays out. Values that are not a diameter (``N``, ``P``, ``Y``, ...) and diameters under
 6 mm (smaller than the disk, so entry errors) are dropped; where an isolate has
 two zones for a drug, the smaller (the more resistant reading) is kept.
 """
@@ -79,6 +87,49 @@ ANTIBIOTIC_NAMES = {
     "Amoxicillin-clavulanate (IV)": "Amoxicillin-clavulanate",
 }
 
+# Panels with no method code that APL confirmed are VITEK 2 (2026-12-08).
+VITEK_UNCODED = {"GNB", "GNB U", "Entc", "Entc U", "BCD GNB", "BCD STA", "Sta CF"}
+# Single-drug panels with no method code, which APL confirmed are Etest
+# (2026-12-08): every one in the de-identified export and the raw exports. A
+# panel in neither list and with no code is not guessed: its MICs are "Not
+# recorded" and logged, so a new panel is noticed and added here.
+SINGLE_DRUG_UNCODED = {
+    "AC/CZ", "Amik", "Amox", "Amox/Clav", "Amox/Clav(IV)", "Amp", "AmpNM", "Azith", "Azt", "Blact", "Cf", "Cfaz",
+    "Cfdc", "Cfep", "Cfix", "Cfox", "Cftar", "Cftax", "CftaxNM", "Cftaz", "Cftaz/Avi", "Cfto/Taz", "Cftobiprole",
+    "Cftri", "CftriM", "CftriNM", "Cfur", "Chlor", "Cipro", "Clind", "Colist", "Dapto", "Doxy", "Ertapen", "Eryth",
+    "Fosfo", "FusA", "Gent", "GentHL", "Imi", "Imi/Rel", "Levo", "Lin", "Mero", "Mino", "Moxi", "Mu", "Nitro",
+    "Nor", "Ox", "Pen", "PenM", "PenNM", "Pip/Taz", "Plz", "Rif", "SXT", "StrHL", "Syn", "Tetra", "Ticar/Clav",
+    "Tigecyc", "Tobra", "Trimeth", "Vanc",
+}
+
+
+def method(panel, zone=False):
+    """The method of a measurement filed under ``panel`` (``resistance.METHODS``).
+
+    By the panel's last word: ``VI`` VITEK 2; ``MS`` MicroScan, and ``PP``
+    (Pasco, MicroScan's precursor); ``ET`` Etest. Uncoded panels: those in
+    ``VITEK_UNCODED`` are VITEK 2, ``GNBnonferm`` is MicroScan, and the
+    single-drug ones in ``SINGLE_DRUG_UNCODED`` (``Amox``, ``Dapto``,
+    ``Vanc``, ...) are Etest. A zone diameter is a disk diffusion result
+    whatever the panel. An MIC on a disk (``KB``) panel, on no panel, or on a
+    panel no rule covers is ``Not recorded``. Yeast panels are not in this
+    collection and get no rule of their own.
+    """
+    p = "" if panel is None or pd.isna(panel) else str(panel).strip()
+    if zone:
+        return "Disk diffusion"
+    code = p.rsplit(" ", 1)[-1] if " " in p else ""
+    if not p or code == "KB":
+        return "Not recorded"
+    if code == "VI" or p in VITEK_UNCODED:
+        return "VITEK 2"
+    if code in ("MS", "PP") or p == "GNBnonferm":
+        return "MicroScan"
+    if code == "ET" or p in SINGLE_DRUG_UNCODED:
+        return "Etest"
+    return "Not recorded"
+
+
 def _read(path):
     path = Path(path)
     return pd.read_parquet(path) if path.suffix == ".parquet" else pd.read_csv(path, dtype=str)
@@ -89,18 +140,22 @@ def _flag(col):
 
 
 def select_isolates(isolates):
-    """IDs of index, non-companion isolates."""
-    keep = isolates[_flag(isolates["INDEX_30DAYS"]) & ~_flag(isolates["IS_COMPANION"])]
-    logging.info("isolates: %d, of which %d index and not companions", len(isolates), len(keep))
+    """IDs of every isolate in the table: index or not, companion or not (step 1)."""
+    keep = isolates[isolates.isolate_id.notna()]
+    index = _flag(keep["INDEX_30DAYS"]) & ~_flag(keep["IS_COMPANION"]) if "INDEX_30DAYS" in keep else None
+    logging.info("isolates: %d, all kept (%s index and not companions)", len(keep),
+                 "?" if index is None else int(index.sum()))
     return set(keep.isolate_id)
 
 
 def mic_measurements(ast, ids):
-    """Every MIC measurement of the selected isolates, cleaned: (isolate, drug, MIC), repeats kept."""
+    """Every MIC measurement of the selected isolates, cleaned: (isolate, drug, MIC, method), repeats kept."""
     df = ast[ast.isolate_id.isin(ids) & ast.MIC.notna() & ast.ANTIBIOTIC.notna()]
     mic = (df.MIC.astype("string").str.replace(" ", "", regex=False).str.replace(r"^V", "", regex=True)
            .str.replace(r"^([<>=]*)\.", r"\g<1>0.", regex=True))
-    df = df.assign(drug=df.ANTIBIOTIC.str.strip().replace(ANTIBIOTIC_NAMES), mic=mic)
+    panel = df.PANEL if "PANEL" in df else pd.Series(pd.NA, index=df.index)
+    df = df.assign(drug=df.ANTIBIOTIC.str.strip().replace(ANTIBIOTIC_NAMES), mic=mic,
+                   method=[method(p) for p in panel])
     dropped = df[~df.drug.isin(C.DRUGS)].ANTIBIOTIC.value_counts()
     logging.info("dropped %d results of %d screens or flags not in constants.DRUGS: %s",
                  dropped.sum(), len(dropped), ", ".join(dropped.index[:12]))
@@ -108,7 +163,13 @@ def mic_measurements(ast, ids):
     is_mic = df.mic.str.match(resistance._MIC_RE.pattern).fillna(False).astype(bool)
     logging.info("dropped %d values that are not MICs: %s", (~is_mic).sum(),
                  df.mic[~is_mic].value_counts().head(8).to_dict())
-    return df[is_mic][["isolate_id", "drug", "mic"]].reset_index(drop=True)
+    df = df[is_mic]
+    p = panel.loc[df.index].fillna("").astype(str).str.strip()
+    unknown = p[(df.method == "Not recorded") & p.ne("") & ~p.str.endswith(" KB")]
+    if len(unknown):
+        logging.warning("MICs on panels no method rule covers, kept as Not recorded: %s",
+                        unknown.value_counts().to_dict())
+    return df[["isolate_id", "drug", "mic", "method"]].reset_index(drop=True)
 
 
 def mic_long(ast, ids):
@@ -121,7 +182,7 @@ def mic_long(ast, ids):
 
 
 def zone_measurements(ast, ids):
-    """Every zone diameter of the selected isolates, cleaned: (isolate, drug, zone mm), repeats kept."""
+    """Every zone diameter of the selected isolates, cleaned: (isolate, drug, zone mm, method), repeats kept."""
     df = ast[ast.isolate_id.isin(ids) & ast.KB.notna() & ast.ANTIBIOTIC.notna()]
     df = df.assign(drug=df.ANTIBIOTIC.str.strip().replace(ANTIBIOTIC_NAMES),
                    zone=pd.to_numeric(df.KB.astype("string").str.strip()
@@ -134,7 +195,8 @@ def zone_measurements(ast, ids):
     small = df.zone < resistance.ZONE_MIN
     logging.info("zones: dropped %d diameters under %d mm (smaller than the disk)", small.sum(), resistance.ZONE_MIN)
     df = df[~small]
-    return df.assign(zone=df.zone.astype(int))[["isolate_id", "drug", "zone"]].reset_index(drop=True)
+    return df.assign(zone=df.zone.astype(int), method="Disk diffusion")[
+        ["isolate_id", "drug", "zone", "method"]].reset_index(drop=True)
 
 
 def zone_long(ast, ids):
@@ -172,7 +234,7 @@ def main(argv=None):
                         help="also write the Kirby-Bauer zone diameter table here")
     parser.add_argument("--measurements-out", type=Path, default=None,
                         help="also write every MIC and zone measurement, repeats kept, here "
-                             "(isolate_id, drug, mic, zone_mm; one row per measurement), for the downloads")
+                             "(isolate_id, drug, mic, zone_mm, method; one row per measurement), for the downloads")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     ast, isolates = _read(args.ast), _read(args.isolates)
@@ -187,12 +249,15 @@ def main(argv=None):
     if args.measurements_out:
         ids = select_isolates(isolates)
         logging.disable(logging.INFO)  # the same drops were logged above
-        m = mic_measurements(ast, ids).assign(zone_mm=pd.NA)
-        z = zone_measurements(ast, ids).rename(columns={"zone": "zone_mm"}).assign(mic=pd.NA)
+        m = mic_measurements(ast, ids)
+        m = m.assign(zone_mm=pd.array([pd.NA] * len(m), dtype="Int64"))
+        z = zone_measurements(ast, ids).rename(columns={"zone": "zone_mm"})
+        z = z.assign(mic=pd.array([pd.NA] * len(z), dtype="string"), zone_mm=z.zone_mm.astype("Int64"))
         logging.disable(logging.NOTSET)
         allm = pd.concat([m, z])[list(resistance.MEASUREMENT_COLUMNS)]
         allm.to_csv(args.measurements_out, index=False)
         logging.info("wrote %s (%d MIC and %d zone measurements)", args.measurements_out, len(m), len(z))
+        logging.info("methods: %s", allm.method.value_counts().to_dict())
 
 
 if __name__ == "__main__":

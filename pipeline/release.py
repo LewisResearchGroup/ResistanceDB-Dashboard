@@ -6,9 +6,11 @@ served with it, so only what the visible tabs need is published, as approved:
 - infections by year, organism and onset (``cube`` columns 0-2 and 5);
 - the labels and totals they need: years, organisms, onsets, patients;
 - the MIC and Kirby-Bauer zone diameter summaries and distributions per
-  drug, and each drug's download (``mic/*.csv``): one row per measurement
-  with isolate_id, the MIC or the zone diameter, and a note counting the
-  isolate's measurements where it has more than one.
+  drug, with each drug's measurements counted by method and its MIC
+  distribution split by method, and each drug's
+  download (``mic/*.csv``): one row per measurement with isolate_id, the MIC
+  or the zone diameter, its method, and a note counting the isolate's
+  measurements where it has more than one.
 
 Everything else keeps its place in the file with no value (``null``, or an
 empty list for a whole table), so the file keeps one shape across releases:
@@ -25,7 +27,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from .resistance import DOWNLOAD_COLUMNS, NOTE_RE, note
+from .resistance import DOWNLOAD_COLUMNS, METHODS, NOTE_RE, note, split_note, summed
 
 # Cube columns: [year, organism, onset, sex, age band, isolates, 30-day deaths,
 # isolates with known 30-day outcome]; those in RELEASED_CUBE keep their values.
@@ -84,6 +86,11 @@ def tables(summary: dict) -> dict[str, list[list]]:
     mic_dist = [["drug", "mic", "isolates"]] + [[d["name"], label, n] for d in res["drugs"] for label, n in d["dist"]]
     zone_dist = [["drug", "zone_mm", "isolates"]] + [
         [d["name"], mm, n] for d in res["drugs"] for mm, n in d.get("zoneDist", [])]
+    methods = [["drug", "measure", "method", "measurements"]] + [
+        [d["name"], measure, k, n] for d in res["drugs"] for measure, key in (("MIC", "mic"), ("zone", "zone"))
+        for k, n in (d.get("methods") or {}).get(key, [])]
+    mic_dist_methods = [["drug", "mic", "method", "isolates"]] + [
+        [d["name"], label, k, n] for d in res["drugs"] for label, k, n in d.get("distMethods", [])]
     totals = [["item", "value"],
               ["years", f"{m['years'][0]}-{m['years'][1]}"],
               ["organisms", "; ".join(orgs)],
@@ -94,7 +101,8 @@ def tables(summary: dict) -> dict[str, list[list]]:
               ["zone_isolates", res.get("zoneIsolates")],
               ["synthetic", m["synthetic"]]]
     return {"infections": infections, "mic_summary": mic_summary, "mic_distribution": mic_dist,
-            "zone_distribution": zone_dist, "totals": totals}
+            "mic_distribution_by_method": mic_dist_methods, "zone_distribution": zone_dist, "methods": methods,
+            "totals": totals}
 
 
 def problems(folder: Path) -> list[str]:
@@ -102,9 +110,12 @@ def problems(folder: Path) -> list[str]:
 
     The summary must hold only the released values (``release`` changes
     nothing), and the folder only the summary, one download per drug with
-    exactly isolate_id, MIC, zone diameter and note (only the measurement
-    count, ``resistance.NOTE_RE``, and the right count for the isolate's
-    rows), and the review tables.
+    exactly isolate_id, MIC, zone diameter, method (one of
+    ``resistance.METHODS``) and note (only the measurement count,
+    ``resistance.NOTE_RE``, and the right count for the isolate's rows, plus
+    the summed-MIC note on exactly the summed trimethoprim-sulfamethoxazole
+    MICs), and
+    the review tables.
     """
     out = []
     summary = json.loads((folder / "resistancedb.json").read_text())
@@ -122,8 +133,15 @@ def problems(folder: Path) -> list[str]:
                 header = next(rows, [])
                 body = [r for r in rows if r]
             notes = {r[-1] for r in body if r[-1]}
+            ragged = [i for i, r in enumerate(body, start=2) if len(r) != len(DOWNLOAD_COLUMNS)]
             if header != DOWNLOAD_COLUMNS:
                 out.append(f"{file} ({name}) has columns {header}, not {DOWNLOAD_COLUMNS}")
+            elif ragged:
+                out.append(f"{file} ({name}) has rows without exactly {len(DOWNLOAD_COLUMNS)} fields, "
+                           f"from line {ragged[0]} ({len(ragged)} rows)")
+            elif any(r[3] not in METHODS for r in body):
+                bad = sorted({r[3] for r in body if r[3] not in METHODS})[:3]
+                out.append(f"{file} ({name}) has methods other than {list(METHODS)}: {bad}")
             elif any(not NOTE_RE.fullmatch(n) for n in notes):
                 bad = sorted(n for n in notes if not NOTE_RE.fullmatch(n))[:3]
                 out.append(f"{file} ({name}) has notes other than a measurement count: {bad}")
@@ -131,16 +149,20 @@ def problems(folder: Path) -> list[str]:
                 wrong = _miscounted(body)
                 if wrong:
                     out.append(f"{file} ({name}) has notes that do not count the isolate's rows: {wrong[:3]}")
+                off = [i for i, r in enumerate(body, start=2) if split_note(r[4])[1] != summed(name, r[1], r[3])]
+                if off:
+                    out.append(f"{file} ({name}) has the summed-MIC note on the wrong rows, "
+                               f"from line {off[0]} ({len(off)} rows)")
     return out
 
 
 def _miscounted(rows):
     """Isolates whose rows' notes are not the count of their MIC and zone rows (``resistance.note``)."""
     counts = defaultdict(lambda: [0, 0])
-    for isolate, mic, zone, _ in rows:
+    for isolate, mic, zone, _method, _note in rows:
         counts[isolate][0] += bool(mic)
         counts[isolate][1] += bool(zone)
-    return sorted({isolate for isolate, _, _, n in rows if n != note(*counts[isolate])})
+    return sorted({r[0] for r in rows if split_note(r[-1])[0] != note(*counts[r[0]])})
 
 
 def main(argv=None):

@@ -190,7 +190,7 @@ def read_treatment(by_day_path=None, h72_path=None):
 
 
 def build(df, population=None, year_min=C.YEARS[0], year_max=C.YEARS[1], age_standardized=None,
-          age_sex_incidence=None, treatment=None, mic=None, zones=None):
+          age_sex_incidence=None, treatment=None, mic=None, zones=None, measurements=None):
     """Build the JSON-serialisable summary for the website."""
     cohort, flow = build_cohort(df)
     coded, raw = prepare(cohort, year_min, year_max)
@@ -256,7 +256,7 @@ def build(df, population=None, year_min=C.YEARS[0], year_max=C.YEARS[1], age_sta
         "population": {str(y): round(float(pop_by_year[y])) for y in years if y in pop_by_year.index},
         "cube": cube[["year", "org", "onset", "sex", "age", "n", "d30", "k30"]].astype(int).values.tolist(),
         "season": season[["year", "month", "org", "n"]].astype(int).values.tolist(),
-        "resistance": summarize_mic(mic, zones) if mic is not None else None,
+        "resistance": summarize_mic(mic, zones, measurements) if mic is not None else None,
         "treatment": treatment,
         "ages": ages[["org", "sex", "years", "n"]].astype(int).values.tolist(),
         "ageSexIncidence": agesex,
@@ -375,10 +375,13 @@ def main(argv=None):
     zones = read_zone_table(args.zones) if args.zones.exists() else None
     if zones is None:
         logging.info("%s not found; no zone diameters", args.zones)
+    measurements = read_measurements(args.measurements) if mic is not None and args.measurements.exists() else None
+    if mic is not None and measurements is None:
+        logging.info("%s not found; the downloads hold one MIC and zone per isolate, with no method", args.measurements)
     summary = build(
         pd.read_parquet(args.data), pd.read_parquet(args.population) if args.population.exists() else None,
         year_min=args.year_min, year_max=args.year_max, age_standardized=age_std,
-        age_sex_incidence=agesex, treatment=treatment, mic=mic, zones=zones,
+        age_sex_incidence=agesex, treatment=treatment, mic=mic, zones=zones, measurements=measurements,
     )
     if args.release:
         summary = release.release(summary)
@@ -394,9 +397,6 @@ def main(argv=None):
         resistance_files = args.out.parent / "mic"
         if args.release:  # no file left over from an earlier release
             shutil.rmtree(resistance_files, ignore_errors=True)
-        measurements = read_measurements(args.measurements) if args.measurements.exists() else None
-        if measurements is None:
-            logging.info("%s not found; the downloads hold one MIC and zone per isolate", args.measurements)
         drug_files(mic, resistance_files, zones, measurements)
         logging.info("wrote one download per drug to %s (one row per measurement)", resistance_files)
     if args.release:

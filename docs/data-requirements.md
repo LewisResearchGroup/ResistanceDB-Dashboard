@@ -64,11 +64,14 @@ reported: `<=0.25`, `2`, `>32`. An empty cell means not tested.
 
 Interpretations are left out because breakpoints depend on the organism. The
 website gets each drug's isolate count and MIC distribution, and one download
-per drug with one row per measurement (`isolate_id`, MIC or zone diameter, and
-a note counting the isolate's measurements where it has more than one), from
-`data/mic-measurements.csv` (`isolate_id`, `drug`, `mic`, `zone_mm`: every
-measurement, repeats kept; optional, without it each isolate's single MIC and
-zone are the measurements). The rules are in `pipeline/resistance.py`.
+per drug with one row per measurement (`isolate_id`, MIC or zone diameter, the
+method, and a note counting the isolate's measurements where it has more than
+one, and marking VITEK 2's summed trimethoprim-sulfamethoxazole MICs), from `data/mic-measurements.csv` (`isolate_id`, `drug`, `mic`, `zone_mm`,
+`method`: every measurement, repeats kept; the method is one of VITEK 2,
+MicroScan, Etest, Disk diffusion or Not recorded, see
+[provenance.md](provenance.md)). The measurement table is optional: without
+it each isolate's single MIC and zone are the measurements, with no method,
+and a release cannot be built. The rules are in `pipeline/resistance.py`.
 
 Kirby-Bauer disk diffusion results come the same way in
 `data/zone-isolates.csv` (optional): `isolate_id` and one column per drug,
@@ -87,8 +90,9 @@ provider applies those steps before removing every other column, since the
 table has nothing left to apply them with.
 
 From the APL genomics export (`ast_results` and `isolates`), `make mic-apl
-APL=/path/to/deidentified` builds this table (`pipeline/apl_mic.py`): index,
-non-companion isolates (the organism is not read: the export is the
+APL=/path/to/deidentified` builds this table (`pipeline/apl_mic.py`): every
+isolate with an MIC or zone, index or not and whatever its genome QC (the
+organism is not read: the export is the
 bloodstream genomics collection, already almost entirely the 16 study
 pathogens, and its PathNet Classic rows, 2006-2009, have no `ORG_LONG_NAME`),
 drugs in `constants.DRUGS` after renaming variants,
