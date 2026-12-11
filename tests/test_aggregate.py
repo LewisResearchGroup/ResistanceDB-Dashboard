@@ -190,7 +190,7 @@ def test_drug_files_hold_id_and_mic(mic, summary, tmp_path):
     d = next(d for d in summary["resistance"]["drugs"] if d["name"] == "Ceftriaxone")
     f = pd.read_csv(tmp_path / d["file"].removeprefix("mic/"), dtype=str)
     assert list(f.columns) == resistance.DOWNLOAD_COLUMNS
-    assert len(f) == d["tested"] and f[resistance.ID].is_unique and f.zone_mm.isna().all()
+    assert len(f) == d["tested"] and f.id.is_unique and f.zone_mm.isna().all()
     assert f.note.isna().all()  # one measurement each: no note
     assert len(list(tmp_path.glob("*.csv"))) == len(summary["resistance"]["drugs"])
 

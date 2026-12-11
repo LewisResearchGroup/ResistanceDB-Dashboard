@@ -11,7 +11,7 @@ export interface MicDrug {
   abbr: string;
   /** Isolates with an MIC for this drug. */
   tested: number;
-  /** The drug's download (isolate_id and MIC), relative to the data folder. */
+  /** The drug's download (a per-drug isolate ID and MIC), relative to the data folder. */
   file: string;
   /** [MIC label as reported, isolates], lowest to highest; empty when only zones were reported. */
   dist: [string, number][];

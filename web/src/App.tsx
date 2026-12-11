@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Dataset, Filters, Metric, Tab } from './types';
 import { ageCounts, ageStandardized, byOrganism, medianAge, /* per100k, */ scopeFilters, TAB_FILTERS, yearly } from './lib/data';
 import { fmt, signed } from './lib/format';
-import { LICENCE_URL, readView, VISIBLE_TABS, writeView, type ViewState } from './lib/url';
+import { readView, VISIBLE_TABS, writeView, type ViewState } from './lib/url';
 import { FilterBar } from './components/FilterBar';
 import { SiteBar } from './components/SiteBar';
 import { SiteFooter } from './components/SiteFooter';
@@ -303,7 +303,7 @@ function Footer({ synthetic }: { synthetic?: boolean }) {
       <div className="footer-inner">
         <div>
           <h4>About the data</h4>
-          Bloodstream isolates from Calgary, with their onset setting. MICs and zone diameters come from separate isolate-level tables with no organism or date, keyed by the de-identified isolate ID.
+          Bloodstream isolates from Calgary, with their onset setting. MICs and zone diameters come from separate isolate-level tables with no organism or date. Each antimicrobial's download gives each isolate its own random ID, so the files cannot be linked.
         </div>
         <div>
           <h4>Methods</h4>
@@ -318,9 +318,8 @@ function Footer({ synthetic }: { synthetic?: boolean }) {
         {!synthetic && (
           <div>
             <h4>Data licence</h4>
-            The MIC downloads are dedicated to the public domain under CC0 1.0: anyone may copy, adapt and use them,
-            commercially too, without asking. Citation is requested, not required. The{' '}
-            <a href={LICENCE_URL}>licence and README</a> describes the files and how to cite them.
+            The public datasets on ResistanceDB are available under{' '}
+            <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.
           </div>
         )}
         {/* Contact is in the site footer below now (Contact page on www.resistancedb.org).

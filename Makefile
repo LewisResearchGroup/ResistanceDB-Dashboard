@@ -12,6 +12,8 @@ APL_MIC ?= data/apl-mic-isolates.csv
 APL_ZONES ?= data/apl-zone-isolates.csv
 APL_MEASUREMENTS ?= data/apl-measurements.csv
 APL_COHORT ?= data/apl-cohort.parquet
+# Private: each isolate's ID per drug, the only link between the downloads (pipeline/drug_ids.py).
+DRUG_IDS ?= $(HOME)/Workspace/RID/APL_Genomics/private/id_crosswalk.csv
 SUMMARY ?= web/public/data/resistancedb.json
 EXPORT ?= data/export
 
@@ -51,7 +53,7 @@ aggregate-apl:
 RELEASE ?= release
 release-apl:
 	uv run python -m pipeline.aggregate --release --data $(APL_COHORT) --mic $(APL_MIC) --zones $(APL_ZONES) \
-		--measurements $(APL_MEASUREMENTS) --population none --age-standardized none --age-sex-incidence none \
+		--measurements $(APL_MEASUREMENTS) --drug-ids $(DRUG_IDS) --population none --age-standardized none --age-sex-incidence none \
 		--treatment-by-day none --treatment-72h none --out $(RELEASE)/resistancedb.json
 
 # Put the release in the site's data folder, as the deploy does: the summary and
@@ -62,7 +64,6 @@ use-release:
 	rm -rf web/public/data
 	mkdir -p web/public/data
 	cp -r $(RELEASE)/resistancedb.json $(RELEASE)/mic web/public/data/
-	cp $(RELEASE)/README_LICENCE.txt web/public/data/mic/
 
 # Row-level parquet -> the summary JSON the website reads, plus the same
 # tables as CSV and Parquet in $(EXPORT) for checking.

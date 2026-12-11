@@ -42,7 +42,9 @@ ID = "isolate_id"
 # Zone diameters: whole millimetres, from 6 (the disk itself, no zone) up.
 ZONE_MIN, ZONE_MAX = 6, 99
 # Columns of each drug's download: one row per measurement, MIC or zone.
-DOWNLOAD_COLUMNS = [ID, "mic", "zone_mm", "method", "note"]
+# ``id`` is the isolate's ID for that drug only (pipeline/drug_ids.py) in a
+# release, never ``isolate_id``.
+DOWNLOAD_COLUMNS = ["id", "mic", "zone_mm", "method", "note"]
 # Columns of the measurement table (every MIC and zone, repeats kept).
 MEASUREMENT_COLUMNS = (ID, "drug", "mic", "zone_mm", "method")
 # The method of a measurement, from the panel the lab filed it under
@@ -246,15 +248,20 @@ def _drugs(table, zones):
     return drug_order(cols)
 
 
-def drug_files(table, out_dir, zones=None, measurements=None):
-    """One CSV per drug, one row per measurement: ``isolate_id``, ``mic``, ``zone_mm``, ``method``, ``note``.
+def drug_files(table, out_dir, zones=None, measurements=None, ids=None):
+    """One CSV per drug, one row per measurement: ``id``, ``mic``, ``zone_mm``, ``method``, ``note``.
 
     Each row holds an MIC or a zone diameter, never both: an MIC and a zone are
     separate tests. An isolate measured more than once for the drug has one row
     per measurement (identical repeats too), each with a ``note`` such as
     ``2 measurements: 1 MIC, 1 zone``; the note is empty otherwise. A VITEK 2
     trimethoprim-sulfamethoxazole MIC (the two drugs summed) adds ``SUMMED_NOTE``. Rows are
-    ordered by isolate, MICs (lowest first) before zones (smallest first).
+    ordered by ``id``, MICs (lowest first) before zones (smallest first).
+
+    ``ids`` (``drug_ids.assign``: per drug, ``{isolate_id: drug ID}``) puts
+    each isolate's ID for that drug in ``id``, so the files cannot be joined;
+    a release always has it. Without it (synthetic data) ``id`` is the
+    ``isolate_id``.
 
     ``measurements`` (``read_measurements``) supplies every measurement; it must
     cover the same isolates and drugs as ``table`` and ``zones`` and include
@@ -285,7 +292,14 @@ def drug_files(table, out_dir, zones=None, measurements=None):
         counts = part.groupby(ID).is_zone.agg(n_zone="sum", n="size")
         notes = {i: note(int(r.n - r.n_zone), int(r.n_zone)) for i, r in counts.iterrows()}
         part = part.assign(note=[join_note(notes[i], summed(d, v, meth))
-                                 for i, v, meth in zip(part[ID], part.mic, part.method)]).sort_values([ID, "key"])
+                                 for i, v, meth in zip(part[ID], part.mic, part.method)])
+        if ids is None:
+            part = part.assign(id=part[ID])
+        else:
+            part = part.assign(id=part[ID].map(ids[d]))
+            if part.id.isna().any():
+                raise ValueError(f"{d}: isolates with no ID for the drug")
+        part = part.sort_values(["id", "key"])
         part[DOWNLOAD_COLUMNS].to_csv(out_dir / f"{drug_slug(d)}.csv", index=False)
 
 

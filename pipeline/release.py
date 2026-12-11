@@ -8,9 +8,10 @@ served with it, so only what the visible tabs need is published, as approved:
 - the MIC and Kirby-Bauer zone diameter summaries and distributions per
   drug, with each drug's measurements counted by method and its MIC
   distribution split by method, and each drug's
-  download (``mic/*.csv``): one row per measurement with isolate_id, the MIC
-  or the zone diameter, its method, and a note counting the isolate's
-  measurements where it has more than one.
+  download (``mic/*.csv``): one row per measurement with the isolate's ID
+  for that drug only (``pipeline/drug_ids.py``; never ``isolate_id``, so no
+  two files can be joined), the MIC or the zone diameter, its method, and a
+  note counting the isolate's measurements where it has more than one.
 
 Everything else keeps its place in the file with no value (``null``, or an
 empty list for a whole table), so the file keeps one shape across releases:
@@ -28,6 +29,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from .drug_ids import PATTERN as ID_PATTERN
+from .drug_ids import code as drug_id_code
 from .resistance import DOWNLOAD_COLUMNS, METHODS, NOTE_RE, note, split_note, summed
 
 # Cube columns: [year, organism, onset, sex, age band, isolates, 30-day deaths,
@@ -111,7 +114,8 @@ def problems(folder: Path) -> list[str]:
 
     The summary must hold only the released values (``release`` changes
     nothing), and the folder only the summary, one download per drug with
-    exactly isolate_id, MIC, zone diameter, method (one of
+    exactly id (the drug's own IDs, ``drug_ids``: its code and six digits, so in no other file; rows
+    in id order), MIC, zone diameter, method (one of
     ``resistance.METHODS``) and note (only the measurement count,
     ``resistance.NOTE_RE``, and the right count for the isolate's rows, plus
     the summed-MIC note on exactly the summed trimethoprim-sulfamethoxazole
@@ -123,7 +127,7 @@ def problems(folder: Path) -> list[str]:
     if release(summary) != summary:
         out.append("resistancedb.json holds values outside the release (pipeline/release.py)")
     drugs = {d["file"]: d["name"] for d in (summary.get("resistance") or {}).get("drugs", [])}
-    allowed = {"resistancedb.json", LICENCE} | set(drugs) | {f"tables/{name}.csv" for name in tables(summary)}
+    allowed = {"resistancedb.json"} | set(drugs) | {f"tables/{name}.csv" for name in tables(summary)}
     files = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
     out += [f"unexpected file {f}" for f in sorted(files - allowed)]
     out += [f"missing file {f}" for f in sorted(set(drugs) - files)]
@@ -140,6 +144,12 @@ def problems(folder: Path) -> list[str]:
             elif ragged:
                 out.append(f"{file} ({name}) has rows without exactly {len(DOWNLOAD_COLUMNS)} fields, "
                            f"from line {ragged[0]} ({len(ragged)} rows)")
+            elif any(not ID_PATTERN.fullmatch(r[0]) or not r[0].startswith(_id_code(name)) for r in body):
+                bad = sorted({r[0] for r in body if not ID_PATTERN.fullmatch(r[0])
+                              or not r[0].startswith(_id_code(name))})[:3]
+                out.append(f"{file} ({name}) has IDs that are not {name} IDs (pipeline/drug_ids.py): {bad}")
+            elif any(a[0] > b[0] for a, b in zip(body, body[1:])):
+                out.append(f"{file} ({name}) is not ordered by id, so its row order could link it to other files")
             elif any(r[3] not in METHODS for r in body):
                 bad = sorted({r[3] for r in body if r[3] not in METHODS})[:3]
                 out.append(f"{file} ({name}) has methods other than {list(METHODS)}: {bad}")
@@ -154,26 +164,14 @@ def problems(folder: Path) -> list[str]:
                 if off:
                     out.append(f"{file} ({name}) has the summed-MIC note on the wrong rows, "
                                f"from line {off[0]} ({len(off)} rows)")
-    if drugs:
-        out += licence_problems(folder, len(drugs), files)
     return out
 
 
-# The MIC dataset's licence and README (CC0), published beside the downloads
-# as data/mic/README_LICENCE.txt. It lives in the release's top folder because
-# make release-apl writes mic/ afresh; make use-release copies it in.
-LICENCE = "README_LICENCE.txt"
-
-
-def licence_problems(folder: Path, n_drugs: int, files: set[str]) -> list[str]:
-    """The licence is missing, or counts other than this release's files: it describes them."""
-    if LICENCE not in files:
-        return [f"missing file {LICENCE} (the MIC data licence, published with the downloads)"]
-    stated = re.search(r"\((\d+) files", (folder / LICENCE).read_text())
-    if not stated or int(stated.group(1)) != n_drugs:
-        return [f"{LICENCE} describes {stated.group(1) if stated else 'no number of'} files, the release has "
-                f"{n_drugs}: update the licence (its counts, drug list and date) with the data"]
-    return []
+def _id_code(name):
+    try:
+        return drug_id_code(name)
+    except ValueError:
+        return "\0"  # no code: every ID is refused
 
 
 def _miscounted(rows):

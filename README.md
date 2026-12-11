@@ -39,12 +39,14 @@ data/ (row-level, git-ignored)
   shape. The charts use one value per isolate and drug (the higher MIC, the
   smaller zone, where it was measured more than once). The Resistance tab
   offers the selected drug's results as a download with **one row per
-  measurement** (`isolate_id`, `mic`, `zone_mm`, `method`, `note`), built
+  measurement** (`id`, `mic`, `zone_mm`, `method`, `note`), built
   from a third table that keeps every measurement, repeats included. The
   method (VITEK 2, MicroScan, Etest, disk diffusion) comes from the panel the
   lab filed the result under; see [docs/provenance.md](docs/provenance.md).
-  `isolate_id` is the key of the de-identified export, so whoever holds that
-  export can link the MICs back to the organism.
+  The downloads never hold `isolate_id`: each isolate gets a separate random
+  `id` in each drug's file (`pipeline/drug_ids.py`), so the files cannot be
+  joined to each other or to the genomes. The only link is the private
+  crosswalk.
 - **Only an approved release is published.** The real data's summary is cut
   down to what the visible tabs need (`pipeline/release.py`) and committed in
   `release/`; every other field stays in the file with no value. See
@@ -93,7 +95,7 @@ The real data come from two sources, both outside this repository:
   Resistance tab: `make mic-apl APL=/path/to/deidentified` writes
   `data/apl-mic-isolates.csv` and `data/apl-zone-isolates.csv`
   (`pipeline/apl_mic.py`). Use the `deidentified/` folder only: its
-  `isolate_id` codes are the ones published.
+  `isolate_id` codes are the ones in the crosswalk (`DRUG_IDS`).
 
 Then `make release-apl` builds `release/` from them (see
 [Deploying](#deploying)), and `make aggregate-apl` builds a full local summary
@@ -130,7 +132,7 @@ the pipeline uses them when they are present. Drug columns in it are ignored.
 
 The site is live at https://dashboard.resistancedb.org/, served by GitHub
 Pages. The site's data are the committed release in `release/`: the summary
-(`resistancedb.json`) and one download per drug (`mic/`: `isolate_id`, `mic`,
+(`resistancedb.json`) and one download per drug (`mic/`: `id`, `mic`,
 `zone_mm`, `method`, `note`, one row per measurement), with readable
 copies of the same tables in `release/tables/` for review.
 [pipeline/release.py](pipeline/release.py) decides what is in it; everything
@@ -176,7 +178,7 @@ the site, as is (no small-cell suppression):
 | MIC summary and distribution | per drug: isolates with an MIC, and isolates at each MIC |
 | Zone summary and distribution | per drug: isolates with a Kirby-Bauer zone, and isolates at each diameter (mm) |
 | Methods | per drug: MIC and zone measurements counted by method ([docs/provenance.md](docs/provenance.md)) |
-| Downloads (`release/mic/*.csv`) | per drug, one row per measurement: `isolate_id`, `mic` or `zone_mm`, `method`, and `note` (the isolate's measurement count, where more than one) |
+| Downloads (`release/mic/*.csv`) | per drug, one row per measurement: `id` (the isolate's ID for that drug only), `mic` or `zone_mm`, `method`, and `note` (the isolate's measurement count, where more than one) |
 
 Everything else in the summary is `null` (or an empty list for a whole table):
 sex, age band and 30-day outcome in the infections table, the cohort steps
@@ -226,10 +228,20 @@ Notes on the isolate-level downloads:
   digits), not the lab's accession; the codes are in no particular order
   (they do not follow the accessions). The crosswalk to accessions stays
   private.
-- The same `isolate_id` is in every drug's file, so the files join back into
-  one table per isolate, and whoever holds the de-identified export can link
-  an isolate to its organism and genome. This is accepted: MICs and zones are
-  meant to be public at the isolate level.
+- No download holds `isolate_id`. Since 2026-12-11 each (isolate, drug) pair
+  has its own random `id`: the drug's three-letter code and six random
+  digits from `secrets` (`AMK048213`; ceftolozane-tazobactam, `C/T` on the
+  site, uses `CZT`), and each file is ordered by it, so one drug's results
+  cannot be joined to another's or to the genomes. The IDs are kept as one
+  column per drug, named as the drug (`Amikacin`, ...), in the private crosswalk
+  (`APL_Genomics/private/id_crosswalk.csv`, `make release-apl
+  DRUG_IDS=...`), so rebuilds keep them; `pipeline/release.py` refuses a
+  release with an ID that is not the file's drug's, or rows out of `id` order.
+  `isolate_id` stays the internal key: it joins the de-identified tables
+  (genomes, AST results) and groups an isolate's measurements in the
+  pipeline, and is never published.
+  Until then every file held the same `isolate_id`, and the releases
+  committed before this change still do.
 
 To publish more later (for example sex, age or 30-day mortality), get it
 approved, then: supply it in the extract, add it to `RELEASED_CUBE`,

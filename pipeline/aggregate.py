@@ -52,6 +52,7 @@ import pandas as pd
 
 from . import constants as C
 from . import release
+from . import drug_ids
 from .cohort import build_cohort
 from .resistance import (drug_files, read_measurements, read_table as read_mic_table, read_zone_table,
                          summarize as summarize_mic)
@@ -338,6 +339,10 @@ def main(argv=None):
                         help="every MIC and zone measurement, repeats kept, for the downloads "
                              "(pipeline/resistance.py); without it each isolate's single values are used. "
                              "Required with --release")
+    parser.add_argument("--drug-ids", type=Path, default=None,
+                        help="the private crosswalk holding each isolate's ID per drug (pipeline/drug_ids.py), "
+                             "used in the downloads instead of isolate_id; new pairs' IDs are added to it. "
+                             "Required with --release")
     parser.add_argument("--year-min", type=int, default=C.YEARS[0])
     parser.add_argument("--year-max", type=int, default=C.YEARS[1])
     parser.add_argument("--export-dir", type=Path, default=None,
@@ -349,6 +354,9 @@ def main(argv=None):
     if args.release and args.mic.exists() and not args.measurements.exists():
         # without it the downloads would hold one value per isolate, every repeat lost
         parser.error(f"--release needs the measurement table, and {args.measurements} is missing")
+    if args.release and args.mic.exists() and (args.drug_ids is None or not args.drug_ids.exists()):
+        # without it the downloads would hold isolate_id, which joins every drug's file
+        parser.error("--release needs --drug-ids, the crosswalk of each isolate's ID per drug")
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
     age_std = None
@@ -392,12 +400,13 @@ def main(argv=None):
         args.out, "synthetic" if summary["meta"]["synthetic"] else "real",
         len(summary["cube"]), args.out.stat().st_size / 1024,
     )
-    # Each drug's download: isolate_id and that drug's MIC, one file per drug.
+    # Each drug's download, one file per drug, with the isolate's ID for that drug only.
     if mic is not None:
         resistance_files = args.out.parent / "mic"
         if args.release:  # no file left over from an earlier release
             shutil.rmtree(resistance_files, ignore_errors=True)
-        drug_files(mic, resistance_files, zones, measurements)
+        ids = drug_ids.assign(args.drug_ids, measurements) if args.drug_ids else None
+        drug_files(mic, resistance_files, zones, measurements, ids)
         logging.info("wrote one download per drug to %s (one row per measurement)", resistance_files)
     if args.release:
         review = args.out.parent / "tables"

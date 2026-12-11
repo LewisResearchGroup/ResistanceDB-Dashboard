@@ -64,7 +64,8 @@ reported: `<=0.25`, `2`, `>32`. An empty cell means not tested.
 
 Interpretations are left out because breakpoints depend on the organism. The
 website gets each drug's isolate count and MIC distribution, and one download
-per drug with one row per measurement (`isolate_id`, MIC or zone diameter, the
+per drug with one row per measurement (`id`, the isolate's random ID for that
+drug only, MIC or zone diameter, the
 method, and a note counting the isolate's measurements where it has more than
 one, and marking VITEK 2's summed trimethoprim-sulfamethoxazole MICs), from `data/mic-measurements.csv` (`isolate_id`, `drug`, `mic`, `zone_mm`,
 `method`: every measurement, repeats kept; the method is one of VITEK 2,
@@ -80,10 +81,11 @@ zone) up. The same columns are refused. `make mic-apl` builds it from the
 `KB` column of the APL export, dropping values that are not a diameter and
 diameters under 6 mm, and keeping the smaller where an isolate has two.
 
-The table has no organism, but `isolate_id` is the key of the de-identified
-export (`ast_results` carries `ORG_LONG_NAME`), so anyone holding the export
-can link a downloaded MIC to its species, and join the drug files back into
-one table.
+The table has no organism, and `isolate_id`, the key of the de-identified
+export (`ast_results` carries `ORG_LONG_NAME`), is not published: each drug's
+download gives each isolate a different random `id`
+(`pipeline/drug_ids.py`), so the files cannot be joined to each other or to
+the export.
 
 Which isolates: the same final cohort as the Overview (the steps below). The
 provider applies those steps before removing every other column, since the
