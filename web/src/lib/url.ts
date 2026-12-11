@@ -5,6 +5,9 @@ import type { Dataset, Filters, Metric, Tab } from '../types';
  * demographics, mortality, treatment) are hidden for now but still built: add
  * one back here to show it again. Their data is listed in docs/data-requirements.md.
  */
+/** The MIC downloads' licence and README (CC0), published beside them by make use-release. */
+export const LICENCE_URL = `${import.meta.env.BASE_URL}data/mic/README_LICENCE.txt`;
+
 export const VISIBLE_TABS: Tab[] = ['overview', 'resistance'];
 
 export interface ViewState {

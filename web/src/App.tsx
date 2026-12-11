@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Dataset, Filters, Metric, Tab } from './types';
 import { ageCounts, ageStandardized, byOrganism, medianAge, /* per100k, */ scopeFilters, TAB_FILTERS, yearly } from './lib/data';
 import { fmt, signed } from './lib/format';
-import { readView, VISIBLE_TABS, writeView, type ViewState } from './lib/url';
+import { LICENCE_URL, readView, VISIBLE_TABS, writeView, type ViewState } from './lib/url';
 import { FilterBar } from './components/FilterBar';
 import { SiteBar } from './components/SiteBar';
 import { SiteFooter } from './components/SiteFooter';
@@ -120,7 +120,7 @@ function Shell({ children, tab, onTab, synthetic }: {
         </div>
       </header>
       {children}
-      <Footer />
+      <Footer synthetic={synthetic} />
       <SiteFooter />
     </div>
   );
@@ -297,7 +297,7 @@ function Intro({ data, filters, tab }: { data: Dataset; filters: Filters; tab: T
   );
 }
 
-function Footer() {
+function Footer({ synthetic }: { synthetic?: boolean }) {
   return (
     <footer className="footer">
       <div className="footer-inner">
@@ -315,6 +315,14 @@ function Footer() {
           shown as disk diffusion, since only a disk test gives one; the laboratory has confirmed this for its
           Kirby-Bauer panels, not yet for the others.
         </div>
+        {!synthetic && (
+          <div>
+            <h4>Data licence</h4>
+            The MIC downloads are dedicated to the public domain under CC0 1.0: anyone may copy, adapt and use them,
+            commercially too, without asking. Citation is requested, not required. The{' '}
+            <a href={LICENCE_URL}>licence and README</a> describes the files and how to cite them.
+          </div>
+        )}
         {/* Contact is in the site footer below now (Contact page on www.resistancedb.org).
         <div>
           <h4>Contact</h4>

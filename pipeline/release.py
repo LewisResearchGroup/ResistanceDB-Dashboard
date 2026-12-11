@@ -23,6 +23,7 @@ import argparse
 import copy
 import csv
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -122,7 +123,7 @@ def problems(folder: Path) -> list[str]:
     if release(summary) != summary:
         out.append("resistancedb.json holds values outside the release (pipeline/release.py)")
     drugs = {d["file"]: d["name"] for d in (summary.get("resistance") or {}).get("drugs", [])}
-    allowed = {"resistancedb.json"} | set(drugs) | {f"tables/{name}.csv" for name in tables(summary)}
+    allowed = {"resistancedb.json", LICENCE} | set(drugs) | {f"tables/{name}.csv" for name in tables(summary)}
     files = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
     out += [f"unexpected file {f}" for f in sorted(files - allowed)]
     out += [f"missing file {f}" for f in sorted(set(drugs) - files)]
@@ -153,7 +154,26 @@ def problems(folder: Path) -> list[str]:
                 if off:
                     out.append(f"{file} ({name}) has the summed-MIC note on the wrong rows, "
                                f"from line {off[0]} ({len(off)} rows)")
+    if drugs:
+        out += licence_problems(folder, len(drugs), files)
     return out
+
+
+# The MIC dataset's licence and README (CC0), published beside the downloads
+# as data/mic/README_LICENCE.txt. It lives in the release's top folder because
+# make release-apl writes mic/ afresh; make use-release copies it in.
+LICENCE = "README_LICENCE.txt"
+
+
+def licence_problems(folder: Path, n_drugs: int, files: set[str]) -> list[str]:
+    """The licence is missing, or counts other than this release's files: it describes them."""
+    if LICENCE not in files:
+        return [f"missing file {LICENCE} (the MIC data licence, published with the downloads)"]
+    stated = re.search(r"\((\d+) files", (folder / LICENCE).read_text())
+    if not stated or int(stated.group(1)) != n_drugs:
+        return [f"{LICENCE} describes {stated.group(1) if stated else 'no number of'} files, the release has "
+                f"{n_drugs}: update the licence (its counts, drug list and date) with the data"]
+    return []
 
 
 def _miscounted(rows):

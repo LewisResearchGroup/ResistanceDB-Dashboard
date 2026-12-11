@@ -62,6 +62,7 @@ use-release:
 	rm -rf web/public/data
 	mkdir -p web/public/data
 	cp -r $(RELEASE)/resistancedb.json $(RELEASE)/mic web/public/data/
+	cp $(RELEASE)/README_LICENCE.txt web/public/data/mic/
 
 # Row-level parquet -> the summary JSON the website reads, plus the same
 # tables as CSV and Parquet in $(EXPORT) for checking.

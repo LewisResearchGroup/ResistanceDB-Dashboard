@@ -40,11 +40,12 @@ def test_review_tables_have_labels():
 
 
 def write_release(folder, summary_dict, mic_header=("isolate_id", "mic", "zone_mm", "method", "note"), note="",
-                  rows=None, file="amikacin.csv"):
+                  rows=None, file="amikacin.csv", licence="Applies to: the MIC dataset (1 files, one per drug)"):
     import csv
     import json
     (folder / "mic").mkdir()
     (folder / "resistancedb.json").write_text(json.dumps(summary_dict))
+    (folder / release.LICENCE).write_text(licence)
     with open(folder / "mic" / file, "w", newline="") as f:
         csv.writer(f).writerows([list(mic_header)] + (rows or [["I000001", "<=2", "", "VITEK 2", note]]))
 
@@ -137,3 +138,13 @@ def test_check_wants_the_summed_note_on_exactly_the_summed_mics(tmp_path):
     missing = [["I000002", ">=320", "", "VITEK 2", ""], ["I000003", "2", "", "Etest", SUMMED]]
     found = sxt_release(tmp_path / "b", missing)
     assert any("summed-MIC note on the wrong rows, from line 2 (2 rows)" in p for p in found)
+
+
+def test_check_wants_the_licence_and_its_file_count_to_match(tmp_path):
+    (tmp_path / "a").mkdir()
+    write_release(tmp_path / "a", released_with_drug())
+    (tmp_path / "a" / release.LICENCE).unlink()
+    assert any(p.startswith("missing file README_LICENCE.txt") for p in release.problems(tmp_path / "a"))
+    (tmp_path / "b").mkdir()
+    write_release(tmp_path / "b", released_with_drug(), licence="Applies to: the MIC dataset (57 files, one per drug)")
+    assert any("describes 57 files, the release has 1" in p for p in release.problems(tmp_path / "b"))

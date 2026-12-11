@@ -1,8 +1,9 @@
 # Build the dashboard from the committed data release and publish it on GitHub Pages.
 # The site's data are release/ (built locally by `make release-apl`; see
-# pipeline/release.py for what is in it). Only resistancedb.json and the MIC
-# downloads are published, and only after a check that the release holds
-# nothing outside what was approved. Row-level data (data/) are git-ignored.
+# pipeline/release.py for what is in it). Only resistancedb.json, the MIC
+# downloads and their licence (README_LICENCE.txt) are published, and only
+# after a check that the release holds nothing outside what was approved.
+# Row-level data (data/) are git-ignored.
 name: Deploy to GitHub Pages
 
 on:

@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from 'react';
 import type { Dataset, MicDrug } from '../types';
 import { ChartFrame, tooltipAt } from './charts';
 import { barShare, countAxis, micBars, RARE, zoneBars } from '../lib/mic';
+import { LICENCE_URL } from '../lib/url';
 
 interface Props {
   data: Dataset;
@@ -52,6 +53,9 @@ export function Resistance({ data, selected, onSelect }: Props) {
                 drug to see its distribution.</>
               : <>Isolates with an MIC for each drug, and the lowest and highest MIC reported, in mg/L. Select a drug
                 to see its distribution.</>}
+            {/* Real data only: a synthetic release has no licence file. */}
+            {!data.resistance?.synthetic && <> The downloads are in the public domain (CC0): see
+              the <a href={LICENCE_URL}>licence and README</a>.</>}
           </p>
         </div>
       </div>
