@@ -283,7 +283,6 @@ function Intro({ data, filters, tab }: { data: Dataset; filters: Filters; tab: T
 
   return (
     <div className="intro">
-      <div className="eyebrow">Calgary Bloodstream Infection Cohort</div>
       <h1>
         {tab === 'overview' && <>Bloodstream infections in Calgary, <span className="nowrap">{filters.from}-{filters.to}</span></>}
         {tab === 'organisms' && <>Infections by organism, <span className="nowrap">{filters.from}-{filters.to}</span></>}
