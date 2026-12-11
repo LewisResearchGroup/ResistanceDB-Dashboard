@@ -240,8 +240,15 @@ Notes on the isolate-level downloads:
   `isolate_id` stays the internal key: it joins the de-identified tables
   (genomes, AST results) and groups an isolate's measurements in the
   pipeline, and is never published.
-  Until then every file held the same `isolate_id`, and the releases
-  committed before this change still do.
+  Until then every file held the same `isolate_id`; those files were removed
+  from the repository's history on 2026-12-11 (with the old deploy runs), so
+  no published commit holds them.
+  Checked against the crosswalk: matching IDs across drugs by what the files
+  still show (each ID's methods and measurement count) gives 62 guesses over
+  all drug pairs, 10 of them right, with no way to tell which.
+- Licence: the site's footer states that the public datasets are under
+  CC0 1.0, with a link to it. No licence file is published with the
+  downloads.
 
 To publish more later (for example sex, age or 30-day mortality), get it
 approved, then: supply it in the extract, add it to `RELEASED_CUBE`,
@@ -309,8 +316,8 @@ Open questions about the real data (first release):
   index and companion flags are not applied (before, only the 26,999 index,
   non-companion isolates were kept): the Resistance tab is about having
   susceptibility data, not about the infection cohort. So it includes repeat
-  isolates from the same infection, each with its own `isolate_id`; nothing
-  in the release links them. The organism is not used to
+  isolates from the same infection, each its own isolate; nothing in the
+  release links them. The organism is not used to
   select them: the collection is almost entirely the 16 study pathogens (about
   100 others, mostly S. lugdunensis, are included), and the PathNet Classic
   rows (2006 to late 2009) have no `ORG_LONG_NAME`, so selecting on it had
@@ -383,8 +390,8 @@ Open questions about the real data (first release):
   shown as they are.
 - Trimethoprim-sulfamethoxazole MICs mix two scales (combined and
   trimethoprim-only concentrations) as reported.
-- Each drug's download is still in `mic/` and named `mic-<drug>.csv`, though
-  it now holds zone diameters too.
+- Each drug's download is still in `mic/` (`mic/<drug>.csv`), though it now
+  holds zone diameters too.
 
 Next: the hidden tabs once their data are approved (see
 [What is published](#what-is-published)), day-to-day treatment flows
