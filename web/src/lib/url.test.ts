@@ -8,9 +8,9 @@ const data = {
   meta: { years: [2006, 2024], organisms: [], onsets: [], sexes: [], ageBands: [] },
   resistance: {
     drugs: [
-      drug('Amikacin', 'mic/amikacin.csv'), drug('Chloramphenicol', 'mic/chloramphenicol.csv'),
-      drug('Ciprofloxacin', 'mic/ciprofloxacin.csv'), drug('Fusidic Acid', 'mic/fusidic-acid.csv'),
-      drug('Plazomicin', 'mic/plazomicin.csv'),
+      drug('Amikacin', 'mic/Amikacin.csv'), drug('Chloramphenicol', 'mic/Chloramphenicol.csv'),
+      drug('Ciprofloxacin', 'mic/Ciprofloxacin.csv'), drug('Fusidic Acid', 'mic/Fusidic Acid.csv'),
+      drug('Plazomicin', 'mic/Plazomicin.csv'),
     ],
   },
 } as unknown as Dataset;

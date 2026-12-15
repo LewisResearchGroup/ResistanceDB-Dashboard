@@ -64,8 +64,8 @@ reported: `<=0.25`, `2`, `>32`. An empty cell means not tested.
 
 Interpretations are left out because breakpoints depend on the organism. The
 website gets each drug's isolate count and MIC distribution, and one download
-per drug with one row per measurement (`id`, the isolate's random ID for that
-drug only, MIC or zone diameter, the
+per drug with one row per measurement (a column named after the drug holding
+the isolate's random ID for that drug only, MIC or zone diameter, the
 method, and a note counting the isolate's measurements where it has more than
 one, and marking VITEK 2's summed trimethoprim-sulfamethoxazole MICs), from `data/mic-measurements.csv` (`isolate_id`, `drug`, `mic`, `zone_mm`,
 `method`: every measurement, repeats kept; the method is one of VITEK 2,
@@ -83,7 +83,7 @@ diameters under 6 mm, and keeping the smaller where an isolate has two.
 
 The table has no organism, and `isolate_id`, the key of the de-identified
 export (`ast_results` carries `ORG_LONG_NAME`), is not published: each drug's
-download gives each isolate a different random `id`
+download gives each isolate a different random ID
 (`pipeline/drug_ids.py`), so the files cannot be joined to each other or to
 the export.
 

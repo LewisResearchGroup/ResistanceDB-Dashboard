@@ -61,10 +61,10 @@ def test_downloads_hold_only_the_drug_ids_in_their_order(tmp_path):
     table = pd.DataFrame({"isolate_id": ["I1", "I2"], "Amikacin": ["2", "4"], "Ceftriaxone": ["1", None]})
     ids = drug_ids.assign(p, m)
     resistance.drug_files(table, tmp_path / "mic", None, m, ids)
-    a = pd.read_csv(tmp_path / "mic" / "amikacin.csv", dtype=str)
-    c = pd.read_csv(tmp_path / "mic" / "ceftriaxone.csv", dtype=str)
-    assert list(a.id) == sorted(ids["Amikacin"].values()) and list(c.id) == [ids["Ceftriaxone"]["I1"]]
-    assert not set(a.id) & set(c.id) and "I1" not in set(a.id) | set(c.id)
+    a = pd.read_csv(tmp_path / "mic" / "Amikacin.csv", dtype=str)
+    c = pd.read_csv(tmp_path / "mic" / "Ceftriaxone.csv", dtype=str)
+    assert list(a.Amikacin) == sorted(ids["Amikacin"].values()) and list(c.Ceftriaxone) == [ids["Ceftriaxone"]["I1"]]
+    assert not set(a.Amikacin) & set(c.Ceftriaxone) and "I1" not in set(a.Amikacin) | set(c.Ceftriaxone)
 
 
 def test_release_check_refuses_other_drugs_ids_and_isolate_order(tmp_path):

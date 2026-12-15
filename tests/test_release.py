@@ -39,8 +39,8 @@ def test_review_tables_have_labels():
     assert ["patients", 3] in t["totals"]
 
 
-def write_release(folder, summary_dict, mic_header=("id", "mic", "zone_mm", "method", "note"), note="",
-                  rows=None, file="amikacin.csv"):
+def write_release(folder, summary_dict, mic_header=("Amikacin", "mic", "zone_mm", "method", "note"), note="",
+                  rows=None, file="Amikacin.csv"):
     import csv
     import json
     (folder / "mic").mkdir()
@@ -51,7 +51,7 @@ def write_release(folder, summary_dict, mic_header=("id", "mic", "zone_mm", "met
 
 def released_with_drug():
     s = release.release(summary())
-    s["resistance"]["drugs"] = [{"name": "Amikacin", "abbr": "AMK", "tested": 1, "file": "mic/amikacin.csv",
+    s["resistance"]["drugs"] = [{"name": "Amikacin", "abbr": "AMK", "tested": 1, "file": "mic/Amikacin.csv",
                                   "dist": [["<=2", 1]]}]
     return s
 
@@ -64,12 +64,12 @@ def test_check_passes_a_clean_release(tmp_path):
 def test_check_stops_unreleased_values_files_and_columns(tmp_path):
     s = released_with_drug()
     s["cube"][0][6] = 1  # a 30-day death, not in the release
-    write_release(tmp_path, s, mic_header=("id", "mic", "zone_mm", "method", "note", "organism"))
+    write_release(tmp_path, s, mic_header=("Amikacin", "mic", "zone_mm", "method", "note", "organism"))
     (tmp_path / "cohort.csv").write_text("raw\n")
     found = release.problems(tmp_path)
     assert any("outside the release" in p for p in found)
     assert "unexpected file cohort.csv" in found
-    assert any(p.startswith("mic/amikacin.csv (Amikacin) has columns") for p in found)
+    assert any(p.startswith("mic/Amikacin.csv (Amikacin) has columns") for p in found)
 
 
 TWO = "2 measurements: 1 MIC, 1 zone"
@@ -123,9 +123,10 @@ SUMMED = "VITEK 2 sum of trimethoprim + sulfamethoxazole"
 def sxt_release(tmp_path, rows):
     s = released_with_drug()
     d = s["resistance"]["drugs"][0]
-    d["name"], d["file"] = "Trimethoprim-sulfamethoxazole", "mic/trimethoprim-sulfamethoxazole.csv"
+    d["name"], d["file"] = "Trimethoprim-sulfamethoxazole", "mic/Trimethoprim-sulfamethoxazole.csv"
     tmp_path.mkdir()
-    write_release(tmp_path, s, rows=rows, file="trimethoprim-sulfamethoxazole.csv")
+    write_release(tmp_path, s, rows=rows, file="Trimethoprim-sulfamethoxazole.csv",
+                  mic_header=("Trimethoprim-sulfamethoxazole", "mic", "zone_mm", "method", "note"))
     return release.problems(tmp_path)
 
 

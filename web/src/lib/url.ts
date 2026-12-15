@@ -45,15 +45,15 @@ const NUMBERED_DRUGS = [
   'Trimethoprim-sulfamethoxazole', 'Vancomycin',
 ];
 
-/** A drug's name in links: its download file without folder or extension (mic/fusidic-acid.csv -> fusidic-acid). */
-export function drugKey(file: string): string {
-  return file.replace(/^.*\//, '').replace(/\.csv$/, '');
+/** A drug's name in links, lower case with hyphens (Fusidic Acid -> fusidic-acid), as links have always used. */
+export function drugKey(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
 /** Index into `drugs` for a link's `drug` value: a name, or a position in NUMBERED_DRUGS. */
 function readDrug(v: string | null, drugs: { name: string; file: string }[]): number | null {
   if (v === null || v === '') return null;
-  const byKey = drugs.findIndex((d) => drugKey(d.file) === v);
+  const byKey = drugs.findIndex((d) => drugKey(d.name) === v);
   if (byKey >= 0) return byKey;
   const n = int(v);
   const name = n !== null ? NUMBERED_DRUGS[n] : undefined;
@@ -99,7 +99,7 @@ export function writeView(d: Dataset, v: ViewState): string {
   if (f.sex !== null) q.set('sex', String(f.sex));
   if (f.age !== null) q.set('age', String(f.age));
   const drug = v.drug === null ? undefined : d.resistance?.drugs[v.drug];
-  if (drug) q.set('drug', drugKey(drug.file));
+  if (drug) q.set('drug', drugKey(drug.name));
   const s = q.toString();
   return s ? `?${s}` : '';
 }

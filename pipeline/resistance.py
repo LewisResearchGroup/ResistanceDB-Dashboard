@@ -41,10 +41,21 @@ _MIC_RE = re.compile(r"^(<=|>=|<|>|=)?([0-9]*\.?[0-9]+)$")
 ID = "isolate_id"
 # Zone diameters: whole millimetres, from 6 (the disk itself, no zone) up.
 ZONE_MIN, ZONE_MAX = 6, 99
-# Columns of each drug's download: one row per measurement, MIC or zone.
-# ``id`` is the isolate's ID for that drug only (pipeline/drug_ids.py) in a
-# release, never ``isolate_id``.
-DOWNLOAD_COLUMNS = ["id", "mic", "zone_mm", "method", "note"]
+# Columns of each drug's download: one row per measurement, MIC or zone. The
+# first column holds the isolate's ID for that drug only (pipeline/drug_ids.py)
+# in a release, never ``isolate_id``, and is named after the drug, exactly as
+# the drug's column in the private crosswalk, so the two join on that name.
+VALUE_COLUMNS = ["mic", "zone_mm", "method", "note"]
+
+
+def download_columns(drug):
+    """The header of ``drug``'s download: the drug's name (its ID column), then ``VALUE_COLUMNS``."""
+    return [drug, *VALUE_COLUMNS]
+
+
+def drug_file(drug):
+    """The download's file name: the drug's name as in the crosswalk (``Fusidic Acid.csv``)."""
+    return f"{drug}.csv"
 # Columns of the measurement table (every MIC and zone, repeats kept).
 MEASUREMENT_COLUMNS = (ID, "drug", "mic", "zone_mm", "method")
 # The method of a measurement, from the panel the lab filed it under
@@ -119,10 +130,6 @@ def mic_key(label):
     m = _MIC_RE.match(label)
     rank = {"<": 0, "<=": 1, None: 2, "=": 2, ">=": 3, ">": 4}[m.group(1)]
     return float(m.group(2)), rank, label
-
-
-def drug_slug(name):
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
 def read_zone_table(path):
@@ -249,18 +256,18 @@ def _drugs(table, zones):
 
 
 def drug_files(table, out_dir, zones=None, measurements=None, ids=None):
-    """One CSV per drug, one row per measurement: ``id``, ``mic``, ``zone_mm``, ``method``, ``note``.
+    """One CSV per drug (``drug_file``), one row per measurement: the drug's ID column, ``mic``, ``zone_mm``, ``method``, ``note``.
 
     Each row holds an MIC or a zone diameter, never both: an MIC and a zone are
     separate tests. An isolate measured more than once for the drug has one row
     per measurement (identical repeats too), each with a ``note`` such as
     ``2 measurements: 1 MIC, 1 zone``; the note is empty otherwise. A VITEK 2
     trimethoprim-sulfamethoxazole MIC (the two drugs summed) adds ``SUMMED_NOTE``. Rows are
-    ordered by ``id``, MICs (lowest first) before zones (smallest first).
+    ordered by ID, MICs (lowest first) before zones (smallest first).
 
     ``ids`` (``drug_ids.assign``: per drug, ``{isolate_id: drug ID}``) puts
-    each isolate's ID for that drug in ``id``, so the files cannot be joined;
-    a release always has it. Without it (synthetic data) ``id`` is the
+    each isolate's ID for that drug in the ID column, so the files cannot be
+    joined; a release always has it. Without it (synthetic data) the ID is the
     ``isolate_id``.
 
     ``measurements`` (``read_measurements``) supplies every measurement; it must
@@ -276,7 +283,7 @@ def drug_files(table, out_dir, zones=None, measurements=None, ids=None):
     if not has_id:
         for d in _drugs(table, None):
             part = table[[d]].dropna().rename(columns={d: "mic"}).assign(zone_mm=pd.NA, method="", note="")
-            part[DOWNLOAD_COLUMNS[1:]].to_csv(out_dir / f"{drug_slug(d)}.csv", index=False)
+            part[VALUE_COLUMNS].to_csv(out_dir / drug_file(d), index=False)
         return
     if measurements is None:
         measurements = _measurements_from(table, zones)
@@ -299,8 +306,8 @@ def drug_files(table, out_dir, zones=None, measurements=None, ids=None):
             part = part.assign(id=part[ID].map(ids[d]))
             if part.id.isna().any():
                 raise ValueError(f"{d}: isolates with no ID for the drug")
-        part = part.sort_values(["id", "key"])
-        part[DOWNLOAD_COLUMNS].to_csv(out_dir / f"{drug_slug(d)}.csv", index=False)
+        part = part.sort_values(["id", "key"]).rename(columns={"id": d})
+        part[download_columns(d)].to_csv(out_dir / drug_file(d), index=False)
 
 
 def method_counts(measurements, drug, kind):
@@ -349,7 +356,7 @@ def summarize(table, zones=None, measurements=None):
         drugs.append({
             "name": d, "abbr": C.DRUG_ABBR.get(d, d[:3].upper()), "tested": int(len(values)),
             # The drug's download, written by drug_files under data/mic/.
-            "file": f"mic/{drug_slug(d)}.csv",
+            "file": f"mic/{drug_file(d)}",
             # [MIC label, isolates], lowest to highest; empty when only zones were reported
             "dist": [[label, int(counts[label])] for label in sorted(counts.index, key=mic_key)],
             # Kirby-Bauer: isolates with a zone diameter, and [mm, isolates], smallest first

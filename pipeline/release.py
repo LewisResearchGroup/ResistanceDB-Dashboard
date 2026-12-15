@@ -31,7 +31,7 @@ from pathlib import Path
 
 from .drug_ids import PATTERN as ID_PATTERN
 from .drug_ids import code as drug_id_code
-from .resistance import DOWNLOAD_COLUMNS, METHODS, NOTE_RE, note, split_note, summed
+from .resistance import METHODS, download_columns, NOTE_RE, note, split_note, summed
 
 # Cube columns: [year, organism, onset, sex, age band, isolates, 30-day deaths,
 # isolates with known 30-day outcome]; those in RELEASED_CUBE keep their values.
@@ -138,11 +138,12 @@ def problems(folder: Path) -> list[str]:
                 header = next(rows, [])
                 body = [r for r in rows if r]
             notes = {r[-1] for r in body if r[-1]}
-            ragged = [i for i, r in enumerate(body, start=2) if len(r) != len(DOWNLOAD_COLUMNS)]
-            if header != DOWNLOAD_COLUMNS:
-                out.append(f"{file} ({name}) has columns {header}, not {DOWNLOAD_COLUMNS}")
+            columns = download_columns(name)
+            ragged = [i for i, r in enumerate(body, start=2) if len(r) != len(columns)]
+            if header != columns:
+                out.append(f"{file} ({name}) has columns {header}, not {columns}")
             elif ragged:
-                out.append(f"{file} ({name}) has rows without exactly {len(DOWNLOAD_COLUMNS)} fields, "
+                out.append(f"{file} ({name}) has rows without exactly {len(columns)} fields, "
                            f"from line {ragged[0]} ({len(ragged)} rows)")
             elif any(not ID_PATTERN.fullmatch(r[0]) or not r[0].startswith(_id_code(name)) for r in body):
                 bad = sorted({r[0] for r in body if not ID_PATTERN.fullmatch(r[0])

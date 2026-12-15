@@ -189,8 +189,9 @@ def test_drug_files_hold_id_and_mic(mic, summary, tmp_path):
     resistance.drug_files(mic, tmp_path)
     d = next(d for d in summary["resistance"]["drugs"] if d["name"] == "Ceftriaxone")
     f = pd.read_csv(tmp_path / d["file"].removeprefix("mic/"), dtype=str)
-    assert list(f.columns) == resistance.DOWNLOAD_COLUMNS
-    assert len(f) == d["tested"] and f.id.is_unique and f.zone_mm.isna().all()
+    assert d["file"] == "mic/Ceftriaxone.csv"
+    assert list(f.columns) == resistance.download_columns("Ceftriaxone")
+    assert len(f) == d["tested"] and f.Ceftriaxone.is_unique and f.zone_mm.isna().all()
     assert f.note.isna().all()  # one measurement each: no note
     assert len(list(tmp_path.glob("*.csv"))) == len(summary["resistance"]["drugs"])
 
@@ -213,13 +214,13 @@ def test_zones_join_the_mic_downloads_and_summaries(tmp_path):
     assert summary["zoneIsolates"] == 2
     out = tmp_path / "mic"
     resistance.drug_files(mic, out, zones)
-    f = pd.read_csv(out / "cefazolin.csv", dtype=str).fillna("")
+    f = pd.read_csv(out / "Cefazolin.csv", dtype=str).fillna("")
     # An MIC and a zone are separate tests: one row each, with a note on both.
     two = "2 measurements: 1 MIC, 1 zone"
     # Without a measurement table there is no method.
     assert f.values.tolist() == [["I1", "<=4", "", "", ""], ["I2", "16", "", "", two], ["I2", "", "6", "", two],
                                  ["I3", "", "24", "", ""]]
-    assert pd.read_csv(out / "fosfomycin.csv", dtype=str).fillna("").values.tolist() == [["I2", "", "20", "", ""]]
+    assert pd.read_csv(out / "Fosfomycin.csv", dtype=str).fillna("").values.tolist() == [["I2", "", "20", "", ""]]
 
 
 def test_downloads_keep_every_measurement(tmp_path):
@@ -235,7 +236,7 @@ def test_downloads_keep_every_measurement(tmp_path):
     m.to_csv(fn, index=False)
     out = tmp_path / "mic"
     resistance.drug_files(mic, out, zones, resistance.read_measurements(fn))
-    f = pd.read_csv(out / "ampicillin.csv", dtype=str).fillna("")
+    f = pd.read_csv(out / "Ampicillin.csv", dtype=str).fillna("")
     a, b = "2 measurements: 2 MICs", "4 measurements: 2 MICs, 2 zones"
     assert f.values.tolist() == [["I1", "1.5", "", "Etest", a], ["I1", "<=2", "", "VITEK 2", a],
                                  ["I2", "4", "", "VITEK 2", b], ["I2", "4", "", "VITEK 2", b],
@@ -277,7 +278,7 @@ def test_downloads_note_vitek_summed_trimethoprim_sulfamethoxazole(tmp_path):
     m.to_csv(fn, index=False)
     out = tmp_path / "mic"
     resistance.drug_files(mic, out, None, resistance.read_measurements(fn))
-    f = pd.read_csv(out / "trimethoprim-sulfamethoxazole.csv", dtype=str).fillna("")
+    f = pd.read_csv(out / "Trimethoprim-sulfamethoxazole.csv", dtype=str).fillna("")
     two, s = "2 measurements: 2 MICs", resistance.SUMMED_NOTE
     assert f.note.tolist() == [two, f"{two}; {s}", s, ""]
     assert all(resistance.NOTE_RE.fullmatch(n) for n in f.note if n)

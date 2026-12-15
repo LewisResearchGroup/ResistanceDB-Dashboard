@@ -168,11 +168,12 @@ function Methods({ counts, keyed = false }: { counts?: [string, number][]; keyed
 }
 
 function Download({ data, drug }: { data: Dataset; drug: MicDrug }) {
-  // A synthetic file says so in its name, so it is not mistaken for real data.
-  const name = drug.file.replace(/^mic\//, 'mic-').replace(/\.csv$/, data.resistance?.synthetic ? '-synthetic.csv' : '.csv');
+  // Saved under the drug's name as in the crosswalk (Fusidic Acid.csv); a
+  // synthetic file says so in its name, so it is not mistaken for real data.
+  const name = drug.file.replace(/^mic\//, '').replace(/\.csv$/, data.resistance?.synthetic ? '-synthetic.csv' : '.csv');
   return (
     <div className="download">
-      <a className="button-outline" href={`${import.meta.env.BASE_URL}data/${drug.file}`} download={name}>
+      <a className="button-outline" href={`${import.meta.env.BASE_URL}data/${encodeURI(drug.file)}`} download={name}>
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 11v2.5h11V11" fill="none" stroke="currentColor"
             strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

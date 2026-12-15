@@ -29,8 +29,8 @@ const data: Dataset = {
   resistance: {
     synthetic: true, isolates: 3, medianTested: 2,
     drugs: [
-      { name: 'Ceftriaxone', abbr: 'CRO', tested: 3, file: 'mic/ceftriaxone.csv', dist: [['<=1', 2], ['>4', 1]] },
-      { name: 'Vancomycin', abbr: 'VAN', tested: 2, file: 'mic/vancomycin.csv', dist: [['1', 2]] },
+      { name: 'Ceftriaxone', abbr: 'CRO', tested: 3, file: 'mic/Ceftriaxone.csv', dist: [['<=1', 2], ['>4', 1]] },
+      { name: 'Vancomycin', abbr: 'VAN', tested: 2, file: 'mic/Vancomycin.csv', dist: [['1', 2]] },
     ],
   },
 };
